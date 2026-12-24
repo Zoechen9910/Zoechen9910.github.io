@@ -9,25 +9,25 @@
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&display=swap');
 
     :root {
-      color-scheme: dark;
+      color-scheme: light;
     }
 
     body {
       font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #1e293b 0%, #090d16 70%);
-      color: #f8fafc;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef6ff 55%, #fef9ec 100%);
+      color: #0f172a;
       min-height: 100vh;
       overflow-x: hidden;
     }
 
     @keyframes rudeFlash {
       0%, 100% {
-        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.9), 0 0 32px rgba(239, 68, 68, 0.65);
-        background-color: rgba(69, 10, 10, 0.96);
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.9), 0 18px 40px rgba(220, 38, 38, 0.28);
+        background-color: #fff1f2;
       }
       50% {
-        box-shadow: 0 0 0 5px rgba(254, 202, 202, 0.95), 0 0 46px rgba(220, 38, 38, 0.9);
-        background-color: rgba(127, 29, 29, 0.98);
+        box-shadow: 0 0 0 6px rgba(239, 68, 68, 1), 0 18px 50px rgba(220, 38, 38, 0.52);
+        background-color: #ffe4e6;
       }
     }
 
@@ -50,59 +50,85 @@
         linear-gradient(55deg, transparent 46%, rgba(255,255,255,0.5) 47%, transparent 48%),
         radial-gradient(circle at 55% 45%, rgba(255,255,255,0.22) 0%, transparent 42%);
     }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .float-soft {
+      animation: floatSoft 2.4s ease-in-out infinite;
+    }
+
+    .scan-laser {
+      background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.9), transparent);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.85);
+    }
   </style>
 </head>
 <body class="p-3 sm:p-5 select-none">
   <div class="max-w-6xl mx-auto space-y-3">
     <!-- 頂部狀態列 -->
-    <header class="bg-slate-900/90 border border-slate-700/80 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xl">
+    <header class="bg-white/95 border border-slate-200 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-md">
       <div class="min-w-0">
-        <h1 class="text-base sm:text-xl font-black tracking-tight text-amber-300 truncate">
+        <h1 class="text-base sm:text-xl font-black tracking-tight text-slate-900 truncate">
           考不好要揪團去刷載具嗎 先看看自己夠不夠格
         </h1>
-        <p class="text-xs text-slate-400">超商實習生全景模擬・點擊櫃檯客人刷載具或處理狀況</p>
+        <p class="text-xs text-slate-500">明亮超商櫃檯模擬・點擊櫃檯客人刷載具或處理狀況（快捷鍵：Space / Esc）</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold">
-        <div class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5">
-          第 <span id="dayText" class="text-sky-300">1</span> 天
+        <div class="bg-sky-50 border border-sky-200 text-slate-800 rounded-xl px-3 py-1.5">
+          第 <span id="dayText" class="text-sky-700">1</span> 天
         </div>
-        <div class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5">
-          已服務 <span id="servedText" class="text-emerald-300">0</span> / 10
+        <div class="bg-emerald-50 border border-emerald-200 text-slate-800 rounded-xl px-3 py-1.5">
+          已服務 <span id="servedText" class="text-emerald-700">0</span> / 10
         </div>
-        <div class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5">
-          耐心 <span id="patienceText" class="text-amber-300">100</span>%
+        <div class="bg-fuchsia-50 border border-fuchsia-200 text-slate-800 rounded-xl px-3 py-1.5">
+          連擊 <span id="comboText" class="text-fuchsia-700">0</span>
         </div>
-        <button id="openIntroBtn" class="bg-slate-700 hover:bg-slate-600 rounded-xl px-3 py-1.5 transition">
+        <div class="bg-amber-50 border border-amber-200 text-slate-800 rounded-xl px-3 py-1.5">
+          耐心 <span id="patienceText" class="text-amber-700">100</span>%
+        </div>
+        <button id="soundToggleBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-xl px-3 py-2 transition" title="切換音效">
+          音效：開
+        </button>
+        <button id="openIntroBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-xl px-3 py-2 transition">
           說明
         </button>
-        <button id="openLogBtn" class="bg-slate-700 hover:bg-slate-600 rounded-xl px-3 py-1.5 transition">
+        <button id="openLogBtn" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 rounded-xl px-3 py-2 transition">
           紀錄
         </button>
       </div>
     </header>
 
     <!-- 主舞台：整間超商全景 -->
-    <section class="relative bg-slate-950 border border-slate-700/80 rounded-2xl overflow-hidden shadow-2xl">
+    <section class="relative bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xl">
       <canvas id="storeCanvas" class="w-full h-[430px] sm:h-[520px] block cursor-pointer touch-none"></canvas>
 
       <!-- 門口隱藏版跳躍客人覆蓋按鈕（1/30 機率出現） -->
       <div id="hiddenHopperBox" class="hidden absolute top-10 left-4 sm:left-8 z-20 flex flex-col items-center gap-1.5 hop-badge">
-        <div class="bg-amber-300 text-slate-950 text-xs font-black px-3 py-1.5 rounded-full shadow-lg border-2 border-slate-950 whitespace-nowrap">
+        <div class="bg-amber-300 text-slate-900 text-xs font-black px-3 py-1.5 rounded-full shadow-lg border-2 border-slate-900 whitespace-nowrap">
           我進來了我又出來了
         </div>
-        <button id="inspectHopperBtn" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-black px-3.5 py-1.5 rounded-xl shadow-lg border border-rose-200/60 active:scale-95 transition">
+        <button id="inspectHopperBtn" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-black px-4 py-2 rounded-xl shadow-lg border border-rose-200 active:scale-95 transition">
           查看
         </button>
       </div>
 
       <!-- 底部互動列 -->
-      <div class="bg-slate-900/95 border-t border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div id="statusBar" class="text-xs sm:text-sm text-slate-200 font-semibold">
-          等待客人從門口走進來...
+      <div class="bg-slate-50 border-t border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0"></span>
+          <div id="statusBar" class="text-xs sm:text-sm text-slate-700 font-semibold truncate">
+            等待客人從門口走進來...
+          </div>
         </div>
         <div class="flex items-center gap-2">
-          <button id="actionBtn" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm px-4 py-2 rounded-xl shadow transition disabled:opacity-40">
+          <span id="scoreBadge" class="hidden sm:inline-block text-xs font-bold text-slate-600 bg-white border border-slate-200 px-3 py-2 rounded-xl">
+            評分：<span id="scoreText" class="text-amber-600">0</span>
+          </span>
+          <button id="actionBtn" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm px-5 py-2.5 rounded-xl shadow-sm border border-amber-500/40 transition disabled:opacity-40">
             開始處理
           </button>
         </div>
@@ -111,30 +137,30 @@
   </div>
 
   <!-- 1. 開頭起始彈出視窗 -->
-  <div id="introModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border-2 border-amber-400/70 rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-5">
+  <div id="introModal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border-2 border-amber-400 rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-5">
       <div class="space-y-2 text-center">
-        <span class="inline-block text-xs font-black tracking-wider uppercase bg-amber-400/20 text-amber-300 px-3 py-1 rounded-full">
+        <span class="inline-block text-xs font-black tracking-wider uppercase bg-amber-100 text-amber-800 px-3 py-1 rounded-full">
           超商實習資格檢定
         </span>
-        <h2 class="text-xl sm:text-2xl font-black text-white leading-snug">
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug">
           同學們 成績不好要揪團刷載具嗎 先來實習夠不夠格
         </h2>
-        <p class="text-sm sm:text-base text-amber-300 font-bold">
+        <p class="text-sm sm:text-base text-amber-700 font-bold">
           考不好想放棄 決定揪團刷載具？ 醒醒吧先看看自己夠不夠格
         </p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 space-y-1.5">
-          <h3 class="font-black text-sky-300">遊戲簡介</h3>
-          <p class="text-slate-300 leading-relaxed">
+        <div class="bg-sky-50/80 border border-sky-200 rounded-2xl p-4 space-y-1.5">
+          <h3 class="font-black text-sky-800">遊戲簡介</h3>
+          <p class="text-slate-700 leading-relaxed">
             你將在整間超商櫃檯面對隨機走進來的客人。普通客人需要刷載具結帳，奧客則會上演改編自真實新聞的突發狀況。每服務 10 位客人算平安下班。
           </p>
         </div>
-        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 space-y-1.5">
-          <h3 class="font-black text-emerald-300">遊戲玩法</h3>
-          <ul class="text-slate-300 space-y-1 list-disc list-inside leading-relaxed">
+        <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 space-y-1.5">
+          <h3 class="font-black text-emerald-800">遊戲玩法</h3>
+          <ul class="text-slate-700 space-y-1 list-disc list-inside leading-relaxed">
             <li>點擊櫃檯客人開啟刷載具或奧客處理視窗。</li>
             <li>螢幕太暗調亮度、反光用手指/滑鼠滑動調角度、破裂用備援掃碼。</li>
             <li>奧客限時 10 秒 4 選 1；鬼打牆需連續答對 3 次。</li>
@@ -144,10 +170,146 @@
       </div>
 
       <div class="flex justify-center">
-        <button id="startGameBtn" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base px-8 py-3 rounded-2xl shadow-lg active:scale-95 transition">
+        <button id="startGameBtn" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base px-8 py-3.5 rounded-2xl shadow-md border border-amber-500/40 active:scale-95 transition">
           開始上工
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- 2. 刷載具彈出視窗 -->
+  <div id="scannerModal" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-sky-300 rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black text-sky-800">手機載具掃描器</h3>
+          <p id="scannerHint" class="text-xs text-slate-500">請對準條碼完成刷載具</p>
+        </div>
+        <button id="closeScannerBtn" class="text-slate-500 hover:text-slate-900 text-base font-bold px-2.5 py-1 rounded-lg hover:bg-slate-100">✕</button>
+      </div>
+
+      <div id="scannerViewport" class="relative h-48 rounded-2xl border-2 border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center touch-none">
+        <div id="scannerLaser" class="scan-laser pointer-events-none absolute inset-x-4 h-0.5 top-1/2 -translate-y-1/2 opacity-80"></div>
+        <div id="scannerGlare" class="pointer-events-none absolute inset-0 opacity-0 transition-opacity bg-gradient-to-tr from-transparent via-white/75 to-transparent"></div>
+        <div id="scannerCrack" class="hidden crack-overlay pointer-events-none absolute inset-0"></div>
+
+        <div id="barcodeBox" class="relative z-10 bg-white text-slate-900 border border-slate-200 px-6 py-4 rounded-xl shadow-md text-center transition-transform">
+          <div class="font-mono text-2xl tracking-[0.28em] font-black">||||| || |||| | |||</div>
+          <div class="text-[11px] font-bold mt-1 text-slate-500">/ABC-1234</div>
+        </div>
+      </div>
+
+      <div id="scannerStatusPill" class="flex items-center justify-between text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5">
+        <span class="text-slate-600 font-semibold">感應對準度</span>
+        <span id="scannerAlignText" class="font-black text-emerald-700">良好（可刷取）</span>
+      </div>
+
+      <div id="brightnessControl" class="hidden space-y-1">
+        <div class="flex justify-between text-xs text-amber-700 font-bold">
+          <span>螢幕太暗，請拉動亮度</span>
+          <span id="brightnessVal">25%</span>
+        </div>
+        <input id="brightnessSlider" type="range" min="20" max="100" value="25" class="w-full accent-amber-500" />
+      </div>
+
+      <div id="angleControl" class="hidden space-y-1.5">
+        <div class="flex justify-between text-xs text-sky-700 font-bold">
+          <span>有光線反光，請在掃描區左右滑動調整角度</span>
+          <span id="angleVal">0°</span>
+        </div>
+        <input id="angleSlider" type="range" min="-45" max="45" value="35" class="w-full accent-sky-500" />
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <button id="backupScanBtn" class="hidden bg-rose-600 hover:bg-rose-500 text-white text-xs font-black px-4 py-3 rounded-xl">
+          破裂備援手動核銷
+        </button>
+        <button id="confirmScanBtn" class="ml-auto bg-emerald-500 hover:bg-emerald-400 text-white font-black text-sm px-5 py-3 rounded-xl shadow-sm active:scale-95 transition">
+          完成刷載具
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 奧客處理彈出視窗（10 秒倒數 + 紅色閃爍） -->
+  <div id="rudeModal" class="hidden fixed inset-0 z-40 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="rudeModalCard" class="rude-modal-flash border-2 border-red-500 rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-block bg-red-600 text-white text-xs font-black px-2.5 py-0.5 rounded-full">
+            奧客
+          </span>
+          <h3 id="rudeTitle" class="text-lg sm:text-xl font-black text-slate-950 mt-1">奧客事件</h3>
+          <p id="rudeLoopBadge" class="hidden text-xs font-black text-amber-800 mt-0.5">鬼打牆連環問：第 1 / 3 關</p>
+        </div>
+        <div class="text-right shrink-0">
+          <div id="rudeTimerText" class="text-xl font-black text-red-700 tabular-nums">10.0s</div>
+        </div>
+      </div>
+
+      <div class="w-full h-3 bg-red-100 rounded-full overflow-hidden border border-red-300">
+        <div id="rudeTimerBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-500 to-red-600 w-full transition-[width] duration-75"></div>
+      </div>
+
+      <p id="rudeDialogue" class="text-sm sm:text-base text-slate-900 font-semibold bg-white/95 border border-red-300 rounded-2xl p-3.5 leading-relaxed"></p>
+
+      <div id="rudeOptions" class="grid grid-cols-1 gap-2"></div>
+    </div>
+  </div>
+
+  <!-- 4. 新聞快訊失敗視窗 -->
+  <div id="incidentModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border-2 border-rose-500 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <span class="bg-rose-600 text-white text-xs font-black px-3 py-1 rounded-full">即時新聞快訊</span>
+        <span id="incidentReason" class="text-xs font-black text-amber-700">處置失當</span>
+      </div>
+
+      <h3 id="incidentHeadline" class="text-xl font-black text-slate-900 leading-snug"></h3>
+      <p id="incidentSummary" class="text-sm text-slate-700 leading-relaxed bg-slate-50 rounded-2xl p-4 border border-slate-200"></p>
+
+      <div id="resignBanner" class="hidden text-center bg-rose-50 border border-rose-300 text-rose-700 font-black text-lg py-3 rounded-2xl">
+        認命吧 滾回去唸書
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2 pt-1">
+        <button id="resignBtn" class="bg-slate-200 hover:bg-slate-300 text-slate-900 font-black text-sm px-4 py-3 rounded-xl">
+          辭職
+        </button>
+        <button id="nextDayBtn" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm px-5 py-3 rounded-xl">
+          開始明天
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 平安下班結算視窗 -->
+  <div id="shiftDoneModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border-2 border-emerald-500 rounded-3xl max-w-md w-full p-6 shadow-2xl text-center space-y-4">
+      <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-black px-3 py-1 rounded-full">班別達成</span>
+      <h3 class="text-2xl font-black text-slate-900">平安下班！</h3>
+      <p class="text-sm text-slate-600">你順利服務完 10 位客人，保住了今天的刷載具資格。</p>
+      <div class="grid grid-cols-2 gap-2 text-xs bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3 text-slate-700">
+        <div>本班評分：<span id="shiftScoreText" class="text-amber-700 font-black">0</span></div>
+        <div>最高連擊：<span id="shiftComboText" class="text-fuchsia-700 font-black">0</span></div>
+      </div>
+      <button id="shiftNextDayBtn" class="bg-emerald-500 hover:bg-emerald-400 text-white font-black px-6 py-3 rounded-xl">
+        開始明天
+      </button>
+    </div>
+  </div>
+
+  <!-- 6. 事件紀錄彈出視窗 -->
+  <div id="logModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-slate-900">櫃檯事件紀錄</h3>
+        <div class="flex items-center gap-2">
+          <button id="clearLogBtn" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-bold">清空</button>
+          <button id="closeLogBtn" class="text-slate-500 hover:text-slate-900 text-sm font-bold px-2 py-1">✕</button>
+        </div>
+      </div>
+      <ul id="logList" class="max-h-72 overflow-y-auto space-y-1.5 text-xs text-slate-700"></ul>
     </div>
   </div>
 
@@ -163,6 +325,7 @@
       </div>
 
       <div id="scannerViewport" class="relative h-48 rounded-2xl border-2 border-slate-700 bg-slate-950 overflow-hidden flex items-center justify-center touch-none">
+        <div id="scannerLaser" class="scan-laser pointer-events-none absolute inset-x-4 h-0.5 top-1/2 -translate-y-1/2 opacity-75"></div>
         <div id="scannerGlare" class="pointer-events-none absolute inset-0 opacity-0 transition-opacity bg-gradient-to-tr from-transparent via-white/45 to-transparent"></div>
         <div id="scannerCrack" class="hidden crack-overlay pointer-events-none absolute inset-0"></div>
 
@@ -170,6 +333,11 @@
           <div class="font-mono text-2xl tracking-[0.28em] font-black">||||| || |||| | |||</div>
           <div class="text-[11px] font-bold mt-1 text-slate-600">/ABC-1234</div>
         </div>
+      </div>
+
+      <div id="scannerStatusPill" class="flex items-center justify-between text-xs bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2">
+        <span class="text-slate-300 font-semibold">感應對準度</span>
+        <span id="scannerAlignText" class="font-black text-emerald-300">良好（可刷取）</span>
       </div>
 
       <div id="brightnessControl" class="hidden space-y-1">
@@ -257,6 +425,10 @@
       <span class="inline-block bg-emerald-400/20 text-emerald-300 text-xs font-black px-3 py-1 rounded-full">班別達成</span>
       <h3 class="text-2xl font-black text-white">平安下班！</h3>
       <p class="text-sm text-slate-300">你順利服務完 10 位客人，保住了今天的刷載具資格。</p>
+      <div class="grid grid-cols-2 gap-2 text-xs bg-slate-800/80 border border-slate-700 rounded-2xl p-3">
+        <div>本班評分：<span id="shiftScoreText" class="text-amber-300 font-black">0</span></div>
+        <div>最高連擊：<span id="shiftComboText" class="text-fuchsia-300 font-black">0</span></div>
+      </div>
       <button id="shiftNextDayBtn" class="bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black px-6 py-2.5 rounded-xl">
         開始明天
       </button>
@@ -268,7 +440,10 @@
     <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-black text-amber-300">櫃檯事件紀錄</h3>
-        <button id="closeLogBtn" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+        <div class="flex items-center gap-2">
+          <button id="clearLogBtn" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1 rounded-lg">清空</button>
+          <button id="closeLogBtn" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+        </div>
       </div>
       <ul id="logList" class="max-h-72 overflow-y-auto space-y-1.5 text-xs text-slate-300"></ul>
     </div>
@@ -431,6 +606,10 @@
         this.day = 1;
         this.servedCount = 0;
         this.patience = 100;
+        this.combo = 0;
+        this.maxCombo = 0;
+        this.score = 0;
+        this.soundEnabled = true;
         this.started = false;
         this.paused = true;
         this.logs = [];
@@ -440,6 +619,7 @@
         this.hiddenHopperActive = false;
         this.rudeTimer = 10;
         this.rudeInterval = null;
+        this.lastUrgentBeepSec = 11;
         this.activeRudeCase = null;
         this.loopStep = 0;
         this.screenIssue = 'none'; // none | dark | glare | crack
@@ -450,6 +630,7 @@
 
         this.bindUI();
         this.resizeCanvas();
+        this.updateHUD();
         window.addEventListener('resize', () => this.resizeCanvas());
         this.pushLog('系統就緒，等待開工。');
         requestAnimationFrame((t) => this.loop(t));
@@ -464,6 +645,12 @@
           this.spawnNextCustomer();
         });
 
+        document.getElementById('soundToggleBtn').addEventListener('click', () => {
+          this.soundEnabled = !this.soundEnabled;
+          document.getElementById('soundToggleBtn').textContent = `音效：${this.soundEnabled ? '開' : '關'}`;
+          if (this.soundEnabled) this.playBeep(660, 0.07, 'sine');
+        });
+
         document.getElementById('openIntroBtn').addEventListener('click', () => {
           this.paused = true;
           document.getElementById('introModal').classList.remove('hidden');
@@ -473,12 +660,36 @@
           this.renderLogs();
           document.getElementById('logModal').classList.remove('hidden');
         });
+        document.getElementById('clearLogBtn').addEventListener('click', () => {
+          this.logs = [];
+          this.renderLogs();
+        });
         document.getElementById('closeLogBtn').addEventListener('click', () => {
           document.getElementById('logModal').classList.add('hidden');
         });
 
         document.getElementById('actionBtn').addEventListener('click', () => this.handleCustomerInteract());
         this.canvas.addEventListener('click', (e) => this.handleCanvasClick(e));
+
+        // 鍵盤快捷鍵：Space 互動、Esc 關閉載具彈窗
+        window.addEventListener('keydown', (e) => {
+          if (e.code === 'Space' && this.started && !this.paused) {
+            const modalOpen = !document.getElementById('introModal').classList.contains('hidden')
+              || !document.getElementById('rudeModal').classList.contains('hidden')
+              || !document.getElementById('incidentModal').classList.contains('hidden')
+              || !document.getElementById('shiftDoneModal').classList.contains('hidden');
+            if (!modalOpen) {
+              e.preventDefault();
+              this.handleCustomerInteract();
+            }
+          } else if (e.code === 'Escape') {
+            const scanner = document.getElementById('scannerModal');
+            if (!scanner.classList.contains('hidden')) {
+              scanner.classList.add('hidden');
+              this.paused = false;
+            }
+          }
+        });
 
         // 隱藏版跳躍客人：點擊即耐心耗盡
         document.getElementById('inspectHopperBtn').addEventListener('click', () => {
@@ -505,10 +716,14 @@
           const v = Number(brightnessSlider.value);
           document.getElementById('brightnessVal').textContent = `${v}%`;
           document.getElementById('scannerViewport').style.filter = `brightness(${v / 100})`;
+          this.refreshScannerAlignHint();
         });
 
         const angleSlider = document.getElementById('angleSlider');
-        angleSlider.addEventListener('input', () => this.applyAngle(Number(angleSlider.value)));
+        angleSlider.addEventListener('input', () => {
+          this.applyAngle(Number(angleSlider.value));
+          this.refreshScannerAlignHint();
+        });
 
         const viewport = document.getElementById('scannerViewport');
         const startDrag = (clientX) => {
@@ -535,7 +750,7 @@
         }, { passive: true });
         viewport.addEventListener('touchend', () => { this.isDraggingGlare = false; });
 
-        document.getElementById('backupScanBtn').addEventListener('click', () => this.completeCustomerService('破裂備援核銷完成'));
+        document.getElementById('backupScanBtn').addEventListener('click', () => this.completeCustomerService('破裂備援核銷完成', 120));
         document.getElementById('confirmScanBtn').addEventListener('click', () => {
           if (this.screenIssue === 'dark' && Number(brightnessSlider.value) < 75) {
             this.playBeep(240, 0.12, 'sawtooth');
@@ -547,7 +762,8 @@
             document.getElementById('scannerHint').textContent = '反光太強！請左右滑動把角度調到接近 0°。';
             return;
           }
-          this.completeCustomerService('載具刷取成功');
+          const bonus = this.screenIssue === 'none' ? 100 : 140;
+          this.completeCustomerService('載具刷取成功', bonus);
         });
 
         // 新聞快訊與辭職
@@ -574,6 +790,36 @@
         document.getElementById('barcodeBox').style.transform = `rotate(${rounded * 0.35}deg)`;
         const glareOpacity = Math.min(0.95, Math.abs(rounded) / 45);
         document.getElementById('scannerGlare').style.opacity = String(glareOpacity);
+        this.refreshScannerAlignHint();
+      }
+
+      refreshScannerAlignHint() {
+        const alignEl = document.getElementById('scannerAlignText');
+        if (this.screenIssue === 'dark') {
+          const v = Number(document.getElementById('brightnessSlider').value);
+          if (v >= 75) {
+            alignEl.textContent = '亮度達標（可刷取）';
+            alignEl.className = 'font-black text-emerald-300';
+          } else {
+            alignEl.textContent = '亮度不足（需 ≥ 75%）';
+            alignEl.className = 'font-black text-amber-300';
+          }
+        } else if (this.screenIssue === 'glare') {
+          const deg = Math.abs(Number(document.getElementById('angleSlider').value));
+          if (deg <= 12) {
+            alignEl.textContent = '反光消除（可刷取）';
+            alignEl.className = 'font-black text-emerald-300';
+          } else {
+            alignEl.textContent = '反光干擾（需靠近 0°）';
+            alignEl.className = 'font-black text-sky-300';
+          }
+        } else if (this.screenIssue === 'crack') {
+          alignEl.textContent = '建議使用備援手動核銷';
+          alignEl.className = 'font-black text-rose-300';
+        } else {
+          alignEl.textContent = '良好（可刷取）';
+          alignEl.className = 'font-black text-emerald-300';
+        }
       }
 
       resizeCanvas() {
@@ -589,6 +835,7 @@
       startNewDay() {
         this.servedCount = 0;
         this.patience = 100;
+        this.combo = 0;
         this.isTransitioning = false;
         this.hiddenHopperActive = false;
         document.getElementById('hiddenHopperBox').classList.add('hidden');
@@ -702,19 +949,28 @@
           document.getElementById('scannerHint').textContent = '條碼清晰，可直接完成刷載具。';
         }
 
+        this.refreshScannerAlignHint();
         document.getElementById('scannerModal').classList.remove('hidden');
       }
 
-      completeCustomerService(label) {
+      completeCustomerService(label, baseScore = 100) {
         document.getElementById('scannerModal').classList.add('hidden');
         this.paused = false;
         this.servedCount += 1;
+        this.combo += 1;
+        this.maxCombo = Math.max(this.maxCombo, this.combo);
+        this.score += baseScore + (this.combo - 1) * 20;
         this.playBeep(880, 0.09, 'triangle');
-        this.pushLog(`${label}（第 ${this.servedCount}/10 位）。`);
+        this.pushLog(`${label}（第 ${this.servedCount}/10 位，連擊 x${this.combo}）。`);
         this.updateHUD();
         if (this.currentCustomer) {
           this.currentCustomer.phase = 'leaving';
+          this.currentCustomer.farewellText = '刷好囉掰掰！';
           this.updateActionBtn();
+        }
+        if (this.servedCount >= 10) {
+          document.getElementById('shiftScoreText').textContent = String(this.score);
+          document.getElementById('shiftComboText').textContent = String(this.maxCombo);
         }
       }
 
@@ -723,6 +979,7 @@
         this.activeRudeCase = rudeCase;
         this.loopStep = 0;
         this.rudeTimer = 10;
+        this.lastUrgentBeepSec = 11;
 
         document.getElementById('rudeTitle').textContent = rudeCase.type;
         document.getElementById('rudeDialogue').textContent = rudeCase.dialogue;
@@ -743,6 +1000,11 @@
           this.rudeTimer = Math.max(0, this.rudeTimer - tickMs / 1000);
           document.getElementById('rudeTimerText').textContent = `${this.rudeTimer.toFixed(1)}s`;
           document.getElementById('rudeTimerBar').style.width = `${(this.rudeTimer / 10) * 100}%`;
+          const ceilSec = Math.ceil(this.rudeTimer);
+          if (ceilSec <= 3 && ceilSec > 0 && ceilSec < this.lastUrgentBeepSec) {
+            this.lastUrgentBeepSec = ceilSec;
+            this.playBeep(980, 0.06, 'square');
+          }
           if (this.rudeTimer <= 0) {
             clearInterval(this.rudeInterval);
             this.failRudeCase('超時未處理');
@@ -756,7 +1018,7 @@
         const shuffled = [...this.activeRudeCase.options].sort(() => Math.random() - 0.5);
         shuffled.forEach((opt) => {
           const btn = document.createElement('button');
-          btn.className = 'text-left bg-slate-950/80 hover:bg-slate-800 border border-red-300/50 text-white text-sm font-bold px-4 py-3 rounded-2xl transition active:scale-[0.99]';
+          btn.className = 'text-left bg-white hover:bg-rose-50 border border-rose-300 text-slate-900 text-sm font-bold px-4 py-3.5 rounded-2xl shadow-sm transition active:scale-[0.99]';
           btn.textContent = opt.text;
           btn.addEventListener('click', () => {
             if (opt.correct) {
@@ -774,10 +1036,19 @@
               document.getElementById('rudeModal').classList.add('hidden');
               this.paused = false;
               this.servedCount += 1;
-              this.pushLog(`成功化解「${this.activeRudeCase.type}」（免刷載具）。`);
+              this.combo += 1;
+              this.maxCombo = Math.max(this.maxCombo, this.combo);
+              const bonus = this.activeRudeCase.isLoop ? 260 : 180;
+              this.score += bonus + (this.combo - 1) * 25;
+              this.pushLog(`成功化解「${this.activeRudeCase.type}」（免刷載具，連擊 x${this.combo}）。`);
               this.updateHUD();
+              if (this.servedCount >= 10) {
+                document.getElementById('shiftScoreText').textContent = String(this.score);
+                document.getElementById('shiftComboText').textContent = String(this.maxCombo);
+              }
               if (this.currentCustomer) {
                 this.currentCustomer.phase = 'leaving';
+                this.currentCustomer.farewellText = '算你行！';
                 this.updateActionBtn();
               }
             } else {
@@ -791,6 +1062,7 @@
 
       failRudeCase(reason) {
         document.getElementById('rudeModal').classList.add('hidden');
+        this.combo = 0;
         this.patience = Math.max(0, this.patience - 35);
         this.updateHUD();
         this.triggerIncident(
@@ -838,7 +1110,17 @@
       updateHUD() {
         document.getElementById('dayText').textContent = String(this.day);
         document.getElementById('servedText').textContent = String(this.servedCount);
+        document.getElementById('comboText').textContent = String(this.combo);
         document.getElementById('patienceText').textContent = String(this.patience);
+        document.getElementById('scoreText').textContent = String(this.score);
+        const dot = document.getElementById('statusDot');
+        if (this.currentCustomer?.phase === 'leaving') {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+        } else if (this.currentCustomer?.isRude) {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping shrink-0';
+        } else {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0';
+        }
       }
 
       pushLog(msg) {
@@ -849,10 +1131,11 @@
 
       renderLogs() {
         const list = document.getElementById('logList');
-        list.innerHTML = this.logs.map((l) => `<li class="bg-slate-800/80 rounded-xl px-3 py-2 border border-slate-700/70">${l}</li>`).join('');
+        list.innerHTML = this.logs.map((l) => `<li class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200">${l}</li>`).join('');
       }
 
       playBeep(freq, duration, type) {
+        if (!this.soundEnabled) return;
         try {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!AudioCtx) return;
@@ -915,11 +1198,11 @@
         const h = this.viewH || 480;
         ctx.clearRect(0, 0, w, h);
 
-        // 地板
-        ctx.fillStyle = '#0f172a';
+        // 明亮超商磁磚地板
+        ctx.fillStyle = '#f8fafc';
         ctx.fillRect(0, 0, w, h);
 
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
         ctx.lineWidth = 1;
         for (let x = 0; x < w; x += 40) {
           ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
@@ -931,12 +1214,17 @@
         // 自動門區（左上）
         const doorX = w * 0.05;
         const doorY = h * 0.14;
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(doorX, doorY, w * 0.2, h * 0.14);
-        ctx.strokeStyle = '#38bdf8';
+        const doorW = w * 0.22;
+        const doorH = h * 0.15;
+        const doorGrad = ctx.createLinearGradient(doorX, doorY, doorX + doorW, doorY + doorH);
+        doorGrad.addColorStop(0, '#e0f2fe');
+        doorGrad.addColorStop(1, '#bae6fd');
+        ctx.fillStyle = doorGrad;
+        ctx.fillRect(doorX, doorY, doorW, doorH);
+        ctx.strokeStyle = '#0284c7';
         ctx.lineWidth = 2;
-        ctx.strokeRect(doorX, doorY, w * 0.2, h * 0.14);
-        ctx.fillStyle = '#bae6fd';
+        ctx.strokeRect(doorX, doorY, doorW, doorH);
+        ctx.fillStyle = '#0c4a6e';
         ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
         ctx.fillText('自動門（進出）', doorX + 12, doorY + 26);
 
@@ -945,19 +1233,23 @@
         const seatY = h * 0.2;
         const seatW = w * 0.34;
         const seatH = h * 0.32;
-        ctx.fillStyle = '#172554';
+        ctx.fillStyle = '#eff6ff';
         ctx.fillRect(seatX, seatY, seatW, seatH);
-        ctx.strokeStyle = '#60a5fa';
+        ctx.strokeStyle = '#3b82f6';
         ctx.strokeRect(seatX, seatY, seatW, seatH);
-        ctx.fillStyle = '#93c5fd';
+        ctx.fillStyle = '#1e3a8a';
         ctx.fillText('休息座位區（免刷載具）', seatX + 12, seatY + 24);
 
         if (this.seatOccupant.active) {
+          const pulse = Math.sin(now * 0.005) * 2.5;
           ctx.fillStyle = '#f59e0b';
           ctx.beginPath();
-          ctx.arc(seatX + seatW * 0.5, seatY + seatH * 0.58, 22, 0, Math.PI * 2);
+          ctx.arc(seatX + seatW * 0.5, seatY + seatH * 0.58 + pulse, 22, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = '#fef3c7';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.fillStyle = '#92400e';
           ctx.fillText('佔位客（點擊清理）', seatX + seatW * 0.5 - 56, seatY + seatH * 0.88);
         }
 
@@ -966,19 +1258,33 @@
         const counterY = h * 0.66;
         const counterW = w * 0.72;
         const counterH = h * 0.2;
-        ctx.fillStyle = '#1e293b';
+        const counterGrad = ctx.createLinearGradient(counterX, counterY, counterX, counterY + counterH);
+        counterGrad.addColorStop(0, '#fef3c7');
+        counterGrad.addColorStop(1, '#fde68a');
+        ctx.fillStyle = counterGrad;
         ctx.fillRect(counterX, counterY, counterW, counterH);
-        ctx.strokeStyle = '#fbbf24';
+        ctx.strokeStyle = '#d97706';
         ctx.strokeRect(counterX, counterY, counterW, counterH);
-        ctx.fillStyle = '#fde68a';
+        ctx.fillStyle = '#78350f';
         ctx.fillText('收銀櫃檯（點擊客人互動）', counterX + 16, counterY + 28);
+
+        // POS 螢幕小燈
+        ctx.fillStyle = '#10b981';
+        ctx.fillRect(counterX + counterW * 0.55, counterY + 12, 36, 22);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10px "Noto Sans TC", sans-serif';
+        ctx.fillText('POS', counterX + counterW * 0.55 + 8, counterY + 27);
+        ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
 
         // 實習生（玩家）
         ctx.fillStyle = '#10b981';
         ctx.beginPath();
         ctx.arc(counterX + counterW * 0.75, counterY + counterH * 0.52, 20, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#ecfdf5';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
         ctx.fillText('你', counterX + counterW * 0.75 - 7, counterY + counterH * 0.52 + 5);
 
         // 移動中的客人（從門口進、從門口出）
@@ -996,15 +1302,27 @@
           ctx.beginPath();
           ctx.arc(cx, cy + bob, 24, 0, Math.PI * 2);
           ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
 
-          if (this.currentCustomer.isRude) {
+          if (this.currentCustomer.phase === 'leaving' && this.currentCustomer.farewellText) {
+            ctx.fillStyle = '#d1fae5';
+            ctx.fillRect(cx - 42, cy - 52 + bob, 84, 22);
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(cx - 42, cy - 52 + bob, 84, 22);
+            ctx.fillStyle = '#065f46';
+            ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
+            ctx.fillText(this.currentCustomer.farewellText, cx - 34, cy - 37 + bob);
+          } else if (this.currentCustomer.isRude) {
             ctx.fillStyle = '#ef4444';
             ctx.fillRect(cx - 24, cy - 48 + bob, 48, 20);
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
             ctx.fillText('奧客', cx - 12, cy - 34 + bob);
           } else {
-            ctx.fillStyle = '#0ea5e9';
+            ctx.fillStyle = '#0284c7';
             ctx.fillRect(cx - 28, cy - 48 + bob, 56, 20);
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 12px "Noto Sans TC", sans-serif';
