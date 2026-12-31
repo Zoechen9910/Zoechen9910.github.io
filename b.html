@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>考不好要揪團去刷載具嗎 先看看自己夠不夠格 [像素版]</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap');
+
+    :root {
+      color-scheme: light;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', ui-monospace, SFMono-Regular, Menlo, monospace;
+      background:
+        radial-gradient(#cbd5e1 1px, transparent 1px),
+        linear-gradient(180deg, #f8fafc 0%, #e0f2fe 60%, #fef3c7 100%);
+      background-size: 16px 16px, 100% 100%;
+      color: #0f172a;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .pixel-box {
+      border: 3px solid #0f172a;
+      box-shadow: 5px 5px 0 #0f172a;
+      border-radius: 2px;
+    }
+
+    .pixel-btn {
+      border: 3px solid #0f172a;
+      box-shadow: 3px 3px 0 #0f172a;
+      border-radius: 2px;
+      transition: transform 0.06s steps(2), box-shadow 0.06s steps(2);
+    }
+
+    .pixel-btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 0 0 0 #0f172a;
+    }
+
+    canvas {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    @keyframes pixelRudeFlash {
+      0%, 100% {
+        background-color: #ffe4e6;
+        box-shadow: 6px 6px 0 #991b1b;
+      }
+      50% {
+        background-color: #fecdd3;
+        box-shadow: 6px 6px 0 #dc2626;
+      }
+    }
+
+    .pixel-rude-modal {
+      border: 4px solid #7f1d1d;
+      animation: pixelRudeFlash 0.5s steps(2) infinite;
+    }
+
+    @keyframes pixelScreenAlert {
+      0%, 100% { background-color: rgba(127, 29, 29, 0.55); }
+      50% { background-color: rgba(220, 38, 38, 0.78); }
+    }
+
+    .pixel-alert-overlay {
+      animation: pixelScreenAlert 0.6s steps(2) infinite;
+    }
+
+    @keyframes pixelHop {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .pixel-hop {
+      animation: pixelHop 0.35s steps(2) infinite;
+    }
+
+    .crack-overlay {
+      background-image:
+        linear-gradient(130deg, transparent 48%, rgba(255,255,255,0.85) 49%, transparent 50%),
+        linear-gradient(48deg, transparent 46%, rgba(255,255,255,0.7) 47%, transparent 48%);
+    }
+
+    .scan-laser {
+      background: #10b981;
+      box-shadow: 0 0 0 2px #a7f3d0;
+    }
+  </style>
+</head>
+<body class="p-3 sm:p-5 select-none">
+  <div class="max-w-6xl mx-auto space-y-3">
+    <!-- 像素頂部狀態列 -->
+    <header class="bg-white pixel-box px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0">
+        <h1 class="text-base sm:text-xl font-black tracking-tight text-slate-900 truncate">
+          考不好要揪團去刷載具嗎 先看看自己夠不夠格
+        </h1>
+        <p class="text-xs text-slate-600 font-bold">PIXEL 8-BIT 櫃檯檢定｜快捷鍵：Space / Esc</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-black">
+        <div class="bg-sky-100 border-2 border-slate-900 px-3 py-1.5">
+          第 <span id="dayText" class="text-sky-800">1</span> 天
+        </div>
+        <div class="bg-emerald-100 border-2 border-slate-900 px-3 py-1.5">
+          已服務 <span id="servedText" class="text-emerald-800">0</span> / 10
+        </div>
+        <div class="bg-fuchsia-100 border-2 border-slate-900 px-3 py-1.5">
+          連擊 <span id="comboText" class="text-fuchsia-800">0</span>
+        </div>
+        <div class="bg-amber-100 border-2 border-slate-900 px-3 py-1.5">
+          耐心 <span id="patienceText" class="text-amber-800">100</span>%
+        </div>
+        <button id="soundToggleBtn" type="button" class="pixel-btn bg-slate-100 hover:bg-slate-200 px-3 py-1.5">
+          音效：開
+        </button>
+        <button id="openIntroBtn" type="button" class="pixel-btn bg-slate-100 hover:bg-slate-200 px-3 py-1.5">
+          說明
+        </button>
+        <button id="openLogBtn" type="button" class="pixel-btn bg-slate-100 hover:bg-slate-200 px-3 py-1.5">
+          紀錄
+        </button>
+      </div>
+    </header>
+
+    <!-- 像素超商舞台 -->
+    <section class="relative bg-white pixel-box overflow-hidden">
+      <canvas id="storeCanvas" class="w-full h-[430px] sm:h-[520px] block cursor-pointer touch-none"></canvas>
+
+      <!-- 門口隱藏版跳躍客人（1/30 機率） -->
+      <div id="hiddenHopperBox" class="hidden absolute top-10 left-4 sm:left-8 z-20 flex flex-col items-center gap-1.5 pixel-hop">
+        <div class="bg-amber-300 text-slate-900 text-xs font-black px-3 py-1 border-2 border-slate-900 shadow-[3px_3px_0_#0f172a] whitespace-nowrap">
+          我進來了我又出來了
+        </div>
+        <button id="inspectHopperBtn" type="button" class="pixel-btn bg-rose-600 hover:bg-rose-500 text-white text-xs font-black px-4 py-1.5">
+          查看
+        </button>
+      </div>
+
+      <!-- 底部互動列 -->
+      <div class="bg-slate-100 border-t-3 border-slate-900 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="statusDot" class="w-3 h-3 bg-sky-500 border-2 border-slate-900 shrink-0"></span>
+          <div id="statusBar" class="text-xs sm:text-sm text-slate-800 font-bold truncate">
+            櫃檯準備好了，稍等一下，下一位客人就來囉。
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="scoreBadge" class="hidden sm:inline-block text-xs font-black text-slate-800 bg-white border-2 border-slate-900 px-3 py-2">
+            評分：<span id="scoreText" class="text-amber-600">0</span>
+          </span>
+          <button id="actionBtn" type="button" class="pixel-btn bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm px-5 py-2.5 disabled:opacity-40">
+            開始處理
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 開場起始視窗 -->
+  <div id="introModal" class="fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4">
+    <div class="bg-white pixel-box max-w-2xl w-full p-6 sm:p-7 space-y-5">
+      <div class="space-y-1.5">
+        <span class="inline-block text-xs font-black bg-amber-300 text-slate-900 border-2 border-slate-900 px-3 py-0.5">
+          PIXEL 實習資格檢定
+        </span>
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug">
+          同學們 成績不好要揪團刷載具嗎 先來實習夠不夠格
+        </h2>
+        <p class="text-sm font-black text-rose-600">
+          考不好想放棄 決定揪團刷載具？ 醒醒吧先看看自己夠不夠格
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-3 text-sm">
+        <div class="bg-sky-50 border-2 border-slate-900 p-4 space-y-1.5">
+          <h3 class="font-black text-sky-900">遊戲簡介</h3>
+          <p class="text-slate-700 font-semibold leading-relaxed">
+            像素超商櫃檯實習！面對一般客人與改編真實新聞的奧客（含超商浩克）。每服務 10 位客人算平安下班，座位區佔位客免刷載具。
+          </p>
+        </div>
+        <div class="bg-amber-50 border-2 border-slate-900 p-4 space-y-1.5">
+          <h3 class="font-black text-amber-900">遊戲玩法</h3>
+          <ul class="text-slate-700 font-semibold space-y-1 list-disc list-inside">
+            <li>普通客人：刷載具（約 3 成螢幕異常）。</li>
+            <li>奧客：10 秒紅閃 4 選 1；鬼打牆需連對 3 次。</li>
+            <li>失敗一律跳出新聞快訊視窗。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button id="startGameBtn" type="button" class="pixel-btn bg-emerald-500 hover:bg-emerald-400 text-white font-black text-base px-7 py-3">
+          開始上工
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 刷載具彈窗 -->
+  <div id="scanModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4">
+    <div class="bg-white pixel-box max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black text-slate-900">手機載具掃描</h3>
+          <p id="scanIssueLabel" class="text-xs font-bold text-sky-700">光線正常，對準條碼即可</p>
+        </div>
+        <button id="closeScanBtn" type="button" class="pixel-btn bg-slate-100 text-slate-900 text-sm font-black px-2.5 py-1">✕</button>
+      </div>
+
+      <div id="scannerViewport" class="relative h-48 bg-slate-900 overflow-hidden border-3 border-slate-900 flex items-center justify-center">
+        <div id="scannerTint" class="absolute inset-0 pointer-events-none"></div>
+        <div id="scannerCrack" class="hidden absolute inset-0 crack-overlay pointer-events-none"></div>
+
+        <div id="barcodeCard" class="relative z-10 bg-white text-slate-900 px-6 py-4 border-2 border-slate-900 text-center">
+          <div class="text-[11px] font-black text-slate-600 mb-1">/ABC1234</div>
+          <div class="flex items-end justify-center gap-1 h-12">
+            <span class="w-1.5 h-full bg-slate-900"></span>
+            <span class="w-0.5 h-full bg-slate-900"></span>
+            <span class="w-2 h-full bg-slate-900"></span>
+            <span class="w-1 h-full bg-slate-900"></span>
+            <span class="w-2.5 h-full bg-slate-900"></span>
+            <span class="w-0.5 h-full bg-slate-900"></span>
+            <span class="w-1.5 h-full bg-slate-900"></span>
+            <span class="w-2 h-full bg-slate-900"></span>
+          </div>
+        </div>
+
+        <div id="scanLaser" class="hidden absolute inset-x-4 h-1.5 scan-laser z-20 pointer-events-none"></div>
+      </div>
+
+      <div id="brightnessControlBox" class="hidden space-y-1">
+        <label class="flex justify-between text-xs font-black text-slate-700">
+          <span>螢幕亮度拉條</span>
+          <span id="brightnessVal">25%</span>
+        </label>
+        <input id="brightnessSlider" type="range" min="15" max="100" value="25" class="w-full accent-emerald-500" />
+      </div>
+
+      <div id="angleControlBox" class="hidden space-y-1">
+        <div class="flex justify-between text-xs font-black text-slate-700">
+          <span>反光角度（左右滑動條碼卡）</span>
+          <span id="angleVal">-35°</span>
+        </div>
+        <div id="angleDragTrack" class="h-10 bg-slate-100 border-2 border-slate-900 relative flex items-center px-3 cursor-grab touch-none">
+          <div class="w-full h-1 bg-slate-400"></div>
+          <div id="angleThumb" class="w-6 h-6 bg-sky-500 border-2 border-slate-900 absolute left-2"></div>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex justify-between text-xs font-black text-slate-700">
+          <span>掃描進度</span>
+          <span id="scanProgressText">0%</span>
+        </div>
+        <div class="h-3 bg-slate-100 border-2 border-slate-900 overflow-hidden">
+          <div id="scanProgressBar" class="h-full bg-emerald-500 w-0"></div>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button id="backupScanBtn" type="button" class="hidden flex-1 pixel-btn bg-amber-200 hover:bg-amber-300 text-slate-950 font-black py-3">
+          備援手動輸入載具
+        </button>
+        <button id="triggerScanBtn" type="button" class="flex-1 pixel-btn bg-emerald-500 hover:bg-emerald-400 text-white font-black py-3">
+          按住感應載具
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 奧客處理彈窗 -->
+  <div id="rudeModal" class="hidden fixed inset-0 z-50 pixel-alert-overlay flex items-center justify-center p-4">
+    <div class="pixel-rude-modal max-w-xl w-full p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-block bg-rose-600 text-white text-xs font-black px-3 py-0.5 border-2 border-slate-900">
+            奧客
+          </span>
+          <h3 id="rudeTitle" class="text-xl font-black text-slate-900 mt-1.5">事件名稱</h3>
+          <p id="rudeLoopBadge" class="hidden text-xs font-black text-rose-700 mt-0.5">鬼打牆進度：0 / 3</p>
+        </div>
+        <div class="text-right">
+          <div class="text-[11px] font-black text-rose-900">剩餘時間</div>
+          <div id="rudeTimerText" class="text-2xl font-black text-rose-700 tabular-nums">10.0s</div>
+        </div>
+      </div>
+
+      <div class="h-3.5 bg-white border-2 border-slate-900 overflow-hidden">
+        <div id="rudeTimerBar" class="h-full bg-rose-600 w-full"></div>
+      </div>
+
+      <p id="rudeDesc" class="text-sm font-bold text-slate-900 bg-white p-4 border-2 border-slate-900 leading-relaxed"></p>
+
+      <div id="rudeChoices" class="grid sm:grid-cols-2 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- 新聞快訊／失敗結算視窗 -->
+  <div id="newsModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-4">
+    <div class="bg-white pixel-box max-w-lg w-full overflow-hidden">
+      <div class="bg-rose-600 text-white px-5 py-3 border-b-3 border-slate-900 flex items-center justify-between">
+        <span class="font-black tracking-wider text-sm">突發新聞快訊</span>
+        <span id="newsTag" class="text-xs bg-slate-900 text-amber-300 px-2.5 py-0.5 font-black">櫃檯失守</span>
+      </div>
+      <div class="p-6 space-y-4">
+        <h3 id="newsHeadline" class="text-xl font-black text-slate-900 leading-snug"></h3>
+        <p id="newsBody" class="text-sm font-semibold text-slate-700 leading-relaxed bg-slate-50 border-2 border-slate-900 p-4"></p>
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <button id="resignBtn" type="button" class="flex-1 pixel-btn bg-slate-200 hover:bg-slate-300 text-slate-900 font-black py-3">
+            辭職
+          </button>
+          <button id="nextDayBtn" type="button" class="flex-1 pixel-btn bg-sky-600 hover:bg-sky-500 text-white font-black py-3">
+            開始明天
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 平安下班結算視窗 -->
+  <div id="shiftDoneModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4">
+    <div class="bg-white pixel-box max-w-md w-full p-6 text-center space-y-4">
+      <span class="inline-block bg-emerald-300 text-slate-900 border-2 border-slate-900 text-xs font-black px-3 py-0.5">
+        班別完成
+      </span>
+      <h3 class="text-2xl font-black text-slate-900">平安下班！</h3>
+      <p id="shiftSummaryText" class="text-sm font-bold text-slate-700"></p>
+      <button id="shiftNextDayBtn" type="button" class="w-full pixel-btn bg-emerald-500 hover:bg-emerald-400 text-white font-black py-3">
+        開始明天
+      </button>
+    </div>
+  </div>
+
+  <!-- 紀錄視窗 -->
+  <div id="logModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-4">
+    <div class="bg-white pixel-box max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-900">櫃檯事件紀錄</h3>
+        <button id="closeLogBtn" type="button" class="pixel-btn bg-slate-100 text-slate-900 text-sm font-black px-2.5 py-1">✕</button>
+      </div>
+      <ul id="logList" class="max-h-72 overflow-y-auto space-y-2 text-xs font-bold text-slate-800"></ul>
+      <div class="flex justify-end">
+        <button id="clearLogBtn" type="button" class="pixel-btn bg-slate-100 hover:bg-slate-200 text-slate-900 font-black px-4 py-2">
+          清空紀錄
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const RUDE_INCIDENTS = [
+      {
+        id: 'hulk',
+        title: '超商浩克失控砸店',
+        desc: '一名壯漢在櫃檯前拍桌怒吼、推倒貨架，要求立刻退貨並揚言清場。',
+        headline: '【快訊】超商驚現「浩克」怒砸櫃檯！店員冷靜應對獲讚',
+        newsBody: '警方指出，該男子情緒失控推倒展示架，所幸現場人員第一時間拉開動線並通報 110，未釀更大傷亡。',
+        options: [
+          { text: '立刻按下櫃檯警報並通報 110，退後保持安全距離', correct: true },
+          { text: '衝出櫃檯跟他比腕力證明自己夠格', correct: false },
+          { text: '硬要幫他刷手機載具安撫情緒', correct: false },
+          { text: '關燈假裝超商已經打烊', correct: false }
+        ]
+      },
+      {
+        id: 'ghost_loop',
+        title: '鬼打牆結帳顧客',
+        desc: '客人一直問「剛剛那罐是不是算兩次」，每次回答完又重問一次，必須連續正確 3 次才肯走。',
+        isLoop: true,
+        headline: '【地方新聞】結帳鬼打牆 40 分鐘！網友：實習生靈魂已出竅',
+        newsBody: '深夜超商出現重複提問顧客，店員因一時語塞連答錯兩次，最終由店長出面列印明細才結束鬧劇。',
+        options: [
+          { text: '印出明細逐筆核對並冷靜說明', correct: true },
+          { text: '跟著他一起懷疑人生說不知道', correct: false },
+          { text: '直接把整箱飲料送他請他離開', correct: false },
+          { text: '拔掉收銀機插頭重新開機', correct: false }
+        ]
+      },
+      {
+        id: 'tea_egg_fight',
+        title: '茶葉蛋夾取糾紛',
+        desc: '客人嫌鍋裡茶葉蛋不夠入味，要求把整鍋翻過來挑最黑的那顆。',
+        headline: '【社會焦點】為挑最黑茶葉蛋起爭執！超商鍋邊上演攻防戰',
+        newsBody: '消費者要求店員徒手翻找熱鍋茶葉蛋遭拒，雙方僵持十分鐘，業者呼籲注意食品安全。',
+        options: [
+          { text: '說明衛生規範並提供夾子讓其自行夾取', correct: true },
+          { text: '用手直接抓一顆最黑的塞給他', correct: false },
+          { text: '把整鍋茶葉蛋倒進垃圾桶', correct: false },
+          { text: '叫他自己去養雞', correct: false }
+        ]
+      },
+      {
+        id: 'microwave_explosive',
+        title: '自備密封罐微波',
+        desc: '客人堅持要把鎖死的金屬扣保溫罐放進微波爐加熱。',
+        headline: '【警示】密封罐進微波爐釀巨響！超商玻璃門震裂',
+        newsBody: '所幸店員及時制止未造成炸裂灼傷，消防單位提醒金屬與密封容器嚴禁微波。',
+        options: [
+          { text: '果斷阻止並說明密封與金屬會爆炸', correct: true },
+          { text: '蓋上厚毛巾硬微波看看', correct: false },
+          { text: '幫他把微波爐調到最高功率', correct: false },
+          { text: '請他拿去熱水機沖', correct: false }
+        ]
+      },
+      {
+        id: 'expired_coupon',
+        title: '過期三年的兌換券',
+        desc: '客人拿著泛黃紙券要求換冰拿鐵，還說「上面沒寫不能凹」。',
+        headline: '【消費糾紛】拿三年前紙券討咖啡！店員搬出條款止血',
+        newsBody: '消保官表示逾期票券依發行規定處理，建議民眾兌換前先確認期限與通路。',
+        options: [
+          { text: '禮貌指出逾期日期並說明查詢管道', correct: true },
+          { text: '自掏腰包幫他買一杯', correct: false },
+          { text: '用立可帶把年份塗掉', correct: false },
+          { text: '撕碎丟到他臉上', correct: false }
+        ]
+      },
+      {
+        id: 'toilet_key',
+        title: '半夜借廁所討鑰匙',
+        desc: '沒買任何東西的客人拍打櫃檯，要求立刻借廁所還要付發票。',
+        headline: '【深夜直擊】借廁所還要開發票？超商櫃檯成另類戰場',
+        newsBody: '業者表示廁所僅供緊急或特定規範使用，呼籲民眾互相體諒。',
+        options: [
+          { text: '依門市規定說明開放規範並引導', correct: true },
+          { text: '把收銀機鑰匙交給他', correct: false },
+          { text: '叫他去隔壁消防隊借', correct: false },
+          { text: '鎖上櫃檯門躲進倉庫', correct: false }
+        ]
+      },
+      {
+        id: 'parcel_no_id',
+        title: '沒帶證件硬要領包裹',
+        desc: '客人只報綽號與星座，堅持要領貨到付款包裹。',
+        headline: '【新聞眼】報星座就能領包裹？超商嚴守個資遭嗆聲',
+        newsBody: '物流業者提醒取件須核對姓名與證件末三碼，避免冒領爭議。',
+        options: [
+          { text: '堅持核對證件或簡訊驗證碼再放行', correct: true },
+          { text: '看他長得像好人就直接給', correct: false },
+          { text: '把包裹拆開讓他先驗貨', correct: false },
+          { text: '請他現場算塔羅牌證明', correct: false }
+        ]
+      },
+      {
+        id: 'oden_soup',
+        title: '關東煮湯喝到見底',
+        desc: '客人買一支蘿蔔卻拿大碗裝了四碗熱湯還嫌不夠燙。',
+        headline: '【奇聞】關東煮湯喝到見底！超商加湯規則掀論戰',
+        newsBody: '部分門市採限量加湯制，店員提醒注意燙傷與其他顧客權益。',
+        options: [
+          { text: '提醒高溫注意並說明單次加湯上限', correct: true },
+          { text: '直接把整鍋湯端給他抱走', correct: false },
+          { text: '在湯裡加冰塊降溫', correct: false },
+          { text: '收他一萬元湯費', correct: false }
+        ]
+      },
+      {
+        id: 'wrong_store_pickup',
+        title: '走錯店還怪店員藏貨',
+        desc: '客人拿著別家門市條碼大罵「你們系統一定有鬼」。',
+        headline: '【烏龍事件】走錯超商怒轟系統當機！店員一句話突破盲腸',
+        newsBody: '查詢後確認包裹在三公里外門市，提醒取件前先看店號。',
+        options: [
+          { text: '協助圈出單據上的正確門市名稱', correct: true },
+          { text: '承認是自己把店搬錯地方', correct: false },
+          { text: '隨便拿別人的包裹給他', correct: false },
+          { text: '叫他用走的去隔壁縣市', correct: false }
+        ]
+      },
+      {
+        id: 'ice_cup_math',
+        title: '冰塊杯算不算商品',
+        desc: '客人拿空冰塊杯去結帳卻要求「免錢還要開發票」。',
+        headline: '【生活大小事】冰塊杯零元討發票？會計師這樣說',
+        newsBody: '依規定無對價或特定贈品處理方式不同，櫃檯需依 POS 顯示操作。',
+        options: [
+          { text: '依 POS 規則說明計價與發票開立方式', correct: true },
+          { text: '手寫一張「已結清」貼在杯上', correct: false },
+          { text: '把冰塊倒回製冰機', correct: false },
+          { text: '請他自己寫程式改 POS', correct: false }
+        ]
+      },
+      {
+        id: 'umbrella_claim',
+        title: '雨天認領別人雨傘',
+        desc: '雨傘架剩一把名牌傘，客人堅稱「這一定是我去年掉的」。',
+        headline: '【監視器還原】雨天認錯傘鬧劇！調畫面秒打臉',
+        newsBody: '調閱監視器確認該傘屬稍早進店客人，提醒雨具做好記號。',
+        options: [
+          { text: '說明遺失物需核對特徵並登記協尋', correct: true },
+          { text: '直接送他並請他順便帶走櫃檯', correct: false },
+          { text: '把雨傘折斷避免爭議', correct: false },
+          { text: '叫他用塑膠袋套頭回家', correct: false }
+        ]
+      }
+    ];
+
+    class SoundFX {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+      ensureCtx() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+      beep(freq = 880, duration = 0.08, type = 'square') {
+        const ctx = this.ensureCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      }
+      success() {
+        this.beep(784, 0.07, 'square');
+        setTimeout(() => this.beep(1046, 0.11, 'square'), 75);
+      }
+      fail() {
+        this.beep(220, 0.16, 'sawtooth');
+        setTimeout(() => this.beep(130, 0.22, 'sawtooth'), 130);
+      }
+    }
+
+    class StoreGame {
+      constructor() {
+        this.canvas = document.getElementById('storeCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.sound = new SoundFX();
+
+        this.day = 1;
+        this.served = 0;
+        this.combo = 0;
+        this.score = 0;
+        this.patience = 100;
+        this.logs = [];
+        this.unlockedIncidents = new Set();
+
+        this.started = false;
+        this.modalOpen = false;
+        this.customer = null;
+        this.leaving = false;
+        this.hopperActive = false;
+        this.hopperCooldown = 0;
+        this.hopperTimeoutId = null;
+        this.spawnedToday = 0;
+        this.hulkSpawnedToday = false;
+
+        this.scanState = null;
+        this.rudeState = null;
+        this.rudeTimerId = null;
+        this.scanHoldId = null;
+
+        this.seatOccupants = [
+          { xRatio: 0.22, yRatio: 0.74, active: false, timer: 1.5, color: '#3b82f6' },
+          { xRatio: 0.36, yRatio: 0.74, active: false, timer: 4.0, color: '#ec4899' }
+        ];
+
+        this.bindEvents();
+        this.resizeCanvas();
+        this.refreshHud();
+        requestAnimationFrame((t) => this.loop(t));
+      }
+
+      bindEvents() {
+        window.addEventListener('resize', () => this.resizeCanvas());
+
+        document.getElementById('startGameBtn').addEventListener('click', () => {
+          document.getElementById('introModal').classList.add('hidden');
+          this.started = true;
+          this.sound.beep(660, 0.08);
+          this.spawnNextCustomer();
+        });
+
+        document.getElementById('openIntroBtn').addEventListener('click', () => {
+          document.getElementById('introModal').classList.remove('hidden');
+        });
+
+        document.getElementById('openLogBtn').addEventListener('click', () => {
+          this.renderLogs();
+          document.getElementById('logModal').classList.remove('hidden');
+        });
+        document.getElementById('closeLogBtn').addEventListener('click', () => {
+          document.getElementById('logModal').classList.add('hidden');
+        });
+        document.getElementById('clearLogBtn').addEventListener('click', () => {
+          this.logs = [];
+          this.renderLogs();
+        });
+
+        document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+          this.sound.enabled = !this.sound.enabled;
+          e.currentTarget.textContent = `音效：${this.sound.enabled ? '開' : '關'}`;
+        });
+
+        document.getElementById('actionBtn').addEventListener('click', () => this.handlePrimaryAction());
+        this.canvas.addEventListener('click', () => this.handlePrimaryAction());
+
+        document.getElementById('inspectHopperBtn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!this.hopperActive) return;
+          this.hideHopper();
+          this.patience = 0;
+          this.combo = 0;
+          this.refreshHud();
+          this.sound.fail();
+          this.addLog('門口跳躍客被點擊查看，耐心耗盡。');
+          this.showNewsFailure(
+            '【突發新聞】實習生盯著門口發呆 3 秒！耐心耗盡當場失守',
+            '目擊者表示，該名客人反覆進出自動門並喊出不明口號，櫃檯人員因好奇查看導致情緒潰堤。',
+            '耐心耗盡'
+          );
+        });
+
+        document.getElementById('closeScanBtn').addEventListener('click', () => this.closeScanModal());
+        document.getElementById('triggerScanBtn').addEventListener('pointerdown', () => this.startScanHold());
+        window.addEventListener('pointerup', () => this.stopScanHold());
+        document.getElementById('backupScanBtn').addEventListener('click', () => this.completeCustomerService(true));
+
+        document.getElementById('brightnessSlider').addEventListener('input', (e) => {
+          if (!this.scanState) return;
+          this.scanState.brightness = Number(e.target.value);
+          this.updateScanVisuals();
+        });
+
+        this.bindAngleDrag();
+
+        document.getElementById('resignBtn').addEventListener('click', () => {
+          document.getElementById('newsHeadline').textContent = '認命吧 滾回去唸書';
+          document.getElementById('newsBody').textContent = '實習資格檢定未通過。載具不是你想刷就能刷，先顧好段考再回來。';
+          document.getElementById('newsTag').textContent = '已辭職';
+          document.getElementById('resignBtn').classList.add('hidden');
+        });
+
+        document.getElementById('nextDayBtn').addEventListener('click', () => {
+          document.getElementById('resignBtn').classList.remove('hidden');
+          document.getElementById('newsModal').classList.add('hidden');
+          this.startNewDay();
+        });
+
+        document.getElementById('shiftNextDayBtn').addEventListener('click', () => {
+          document.getElementById('shiftDoneModal').classList.add('hidden');
+          this.startNewDay();
+        });
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            this.closeScanModal();
+            document.getElementById('logModal').classList.add('hidden');
+          }
+          if ((e.key === ' ' || e.key === 'Enter') && this.started && !this.modalOpen) {
+            const activeTag = document.activeElement?.tagName;
+            if (activeTag !== 'BUTTON') {
+              e.preventDefault();
+              this.handlePrimaryAction();
+            }
+          }
+        });
+      }
+
+      bindAngleDrag() {
+        const track = document.getElementById('angleDragTrack');
+        const thumb = document.getElementById('angleThumb');
+        let dragging = false;
+
+        const updateFromClientX = (clientX) => {
+          if (!this.scanState) return;
+          const rect = track.getBoundingClientRect();
+          const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+          const angle = Math.round((ratio - 0.5) * 90);
+          this.scanState.angle = angle;
+          thumb.style.left = `${ratio * 84 + 2}%`;
+          this.updateScanVisuals();
+        };
+
+        track.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          track.setPointerCapture(e.pointerId);
+          updateFromClientX(e.clientX);
+        });
+        track.addEventListener('pointermove', (e) => {
+          if (dragging) updateFromClientX(e.clientX);
+        });
+        track.addEventListener('pointerup', () => {
+          dragging = false;
+        });
+      }
+
+      resizeCanvas() {
+        const rect = this.canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        this.canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.ctx.imageSmoothingEnabled = false;
+        this.viewW = rect.width;
+        this.viewH = rect.height;
+      }
+
+      refreshHud() {
+        document.getElementById('dayText').textContent = this.day;
+        document.getElementById('servedText').textContent = this.served;
+        document.getElementById('comboText').textContent = this.combo;
+        document.getElementById('patienceText').textContent = Math.max(0, this.patience);
+        document.getElementById('scoreText').textContent = this.score;
+
+        const actionBtn = document.getElementById('actionBtn');
+        const dot = document.getElementById('statusDot');
+        const statusBar = document.getElementById('statusBar');
+
+        if (!this.started) {
+          actionBtn.disabled = true;
+          actionBtn.textContent = '等待開工';
+          return;
+        }
+
+        if (this.leaving || !this.customer) {
+          actionBtn.disabled = true;
+          actionBtn.textContent = this.leaving ? '離場中...' : '等待進場';
+          dot.className = 'w-3 h-3 bg-slate-400 border-2 border-slate-900 shrink-0';
+          statusBar.textContent = this.leaving ? '客人正在往門口離開，請稍候。' : '下一位客人正在走向櫃檯...';
+          return;
+        }
+
+        actionBtn.disabled = this.modalOpen;
+        if (this.customer.type === 'rude') {
+          actionBtn.textContent = '處理奧客';
+          actionBtn.className = 'pixel-btn bg-rose-600 hover:bg-rose-500 text-white font-black text-sm px-5 py-2.5 disabled:opacity-40';
+          dot.className = 'w-3 h-3 bg-rose-600 border-2 border-slate-900 shrink-0';
+          statusBar.textContent = `警報！奧客「${this.customer.incident.title}」在櫃檯前！`;
+        } else {
+          actionBtn.textContent = '刷載具';
+          actionBtn.className = 'pixel-btn bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm px-5 py-2.5 disabled:opacity-40';
+          dot.className = 'w-3 h-3 bg-emerald-500 border-2 border-slate-900 shrink-0';
+          statusBar.textContent = '普通客人已就定位，點擊刷載具。';
+        }
+      }
+
+      spawnNextCustomer() {
+        this.leaving = false;
+        this.spawnedToday += 1;
+
+        if (this.hopperCooldown <= 0 && Math.random() < 1 / 30) {
+          this.showHopper();
+        }
+        if (this.hopperCooldown > 0) this.hopperCooldown -= 1;
+
+        let isRude = Math.random() < 0.45;
+        let incident = null;
+
+        if (!this.hulkSpawnedToday && this.spawnedToday >= 4) {
+          isRude = true;
+          incident = RUDE_INCIDENTS.find((i) => i.id === 'hulk');
+          this.hulkSpawnedToday = true;
+        } else if (isRude) {
+          const pool = RUDE_INCIDENTS.filter((i) => !(this.hulkSpawnedToday && i.id === 'hulk'));
+          incident = pool[Math.floor(Math.random() * pool.length)];
+          if (incident.id === 'hulk') this.hulkSpawnedToday = true;
+        }
+
+        this.customer = {
+          type: isRude ? 'rude' : 'normal',
+          incident,
+          x: 0.12,
+          targetX: 0.72,
+          bubble: isRude ? '！' : '載具',
+          loopStreak: 0
+        };
+
+        this.refreshHud();
+      }
+
+      showHopper() {
+        this.hopperActive = true;
+        this.hopperCooldown = 6;
+        if (this.hopperTimeoutId) clearTimeout(this.hopperTimeoutId);
+        document.getElementById('hiddenHopperBox').classList.remove('hidden');
+        this.hopperTimeoutId = setTimeout(() => this.hideHopper(), 4500);
+      }
+
+      hideHopper() {
+        this.hopperActive = false;
+        if (this.hopperTimeoutId) {
+          clearTimeout(this.hopperTimeoutId);
+          this.hopperTimeoutId = null;
+        }
+        document.getElementById('hiddenHopperBox').classList.add('hidden');
+      }
+
+      handlePrimaryAction() {
+        if (!this.started || this.modalOpen || this.leaving || !this.customer) return;
+        if (this.customer.type === 'rude') {
+          this.openRudeModal();
+        } else {
+          this.openScanModal();
+        }
+      }
+
+      openScanModal() {
+        this.modalOpen = true;
+        this.refreshHud();
+
+        const hasIssue = Math.random() < 0.3;
+        const issueTypes = ['dark', 'angle', 'crack'];
+        const issue = hasIssue ? issueTypes[Math.floor(Math.random() * issueTypes.length)] : 'none';
+
+        this.scanState = {
+          issue,
+          brightness: issue === 'dark' ? 22 : 100,
+          angle: issue === 'angle' ? -42 : 0,
+          progress: 0
+        };
+
+        document.getElementById('brightnessSlider').value = this.scanState.brightness;
+        document.getElementById('angleThumb').style.left = '4%';
+        document.getElementById('brightnessControlBox').classList.toggle('hidden', issue !== 'dark');
+        document.getElementById('angleControlBox').classList.toggle('hidden', issue !== 'angle');
+        document.getElementById('backupScanBtn').classList.toggle('hidden', issue !== 'crack');
+
+        this.updateScanVisuals();
+        document.getElementById('scanModal').classList.remove('hidden');
+      }
+
+      updateScanVisuals() {
+        if (!this.scanState) return;
+        const { issue, brightness, angle, progress } = this.scanState;
+        const label = document.getElementById('scanIssueLabel');
+        const tint = document.getElementById('scannerTint');
+        const crack = document.getElementById('scannerCrack');
+        const card = document.getElementById('barcodeCard');
+
+        if (issue === 'dark') {
+          label.textContent = '螢幕太暗！請拉高亮度拉條';
+          tint.style.backgroundColor = 'rgba(15, 23, 42, 0.88)';
+          tint.style.opacity = String(Math.max(0, 1 - brightness / 100));
+          crack.classList.add('hidden');
+          card.style.transform = 'none';
+        } else if (issue === 'angle') {
+          label.textContent = '反光角度不對！請拖曳下方滑桿調整';
+          tint.style.opacity = '0';
+          crack.classList.add('hidden');
+          card.style.transform = `translateX(${angle * 0.7}px) skewX(${angle * 0.25}deg)`;
+        } else if (issue === 'crack') {
+          label.textContent = '螢幕破裂！可使用備援手動輸入載具';
+          tint.style.opacity = '0';
+          crack.classList.remove('hidden');
+          card.style.transform = 'none';
+        } else {
+          label.textContent = '光線正常，按住感應載具即可';
+          tint.style.opacity = '0';
+          crack.classList.add('hidden');
+          card.style.transform = 'none';
+        }
+
+        document.getElementById('brightnessVal').textContent = `${brightness}%`;
+        document.getElementById('angleVal').textContent = `${angle}°`;
+        document.getElementById('scanProgressText').textContent = `${Math.round(progress)}%`;
+        document.getElementById('scanProgressBar').style.width = `${progress}%`;
+      }
+
+      startScanHold() {
+        if (!this.scanState || this.scanHoldId) return;
+        document.getElementById('scanLaser').classList.remove('hidden');
+
+        this.scanHoldId = setInterval(() => {
+          if (!this.scanState) return;
+          const darkBlocked = this.scanState.issue === 'dark' && this.scanState.brightness < 65;
+          const angleBlocked = this.scanState.issue === 'angle' && Math.abs(this.scanState.angle) > 12;
+          const crackBlocked = this.scanState.issue === 'crack';
+
+          if (darkBlocked || angleBlocked || crackBlocked) {
+            this.sound.beep(360, 0.06, 'square');
+            return;
+          }
+
+          this.scanState.progress = Math.min(100, this.scanState.progress + 15);
+          this.updateScanVisuals();
+          this.sound.beep(980, 0.04, 'square');
+
+          if (this.scanState.progress >= 100) {
+            this.stopScanHold();
+            this.completeCustomerService(false);
+          }
+        }, 90);
+      }
+
+      stopScanHold() {
+        if (this.scanHoldId) {
+          clearInterval(this.scanHoldId);
+          this.scanHoldId = null;
+        }
+        document.getElementById('scanLaser').classList.add('hidden');
+      }
+
+      closeScanModal() {
+        this.stopScanHold();
+        this.scanState = null;
+        document.getElementById('scanModal').classList.add('hidden');
+        this.modalOpen = false;
+        this.refreshHud();
+      }
+
+      openRudeModal() {
+        this.modalOpen = true;
+        this.refreshHud();
+
+        const incident = this.customer.incident;
+        this.unlockedIncidents.add(incident.id);
+        this.rudeState = {
+          incident,
+          remaining: 10.0,
+          streak: this.customer.loopStreak || 0,
+          locked: false
+        };
+
+        document.getElementById('rudeTitle').textContent = incident.title;
+        document.getElementById('rudeDesc').textContent = incident.desc;
+        this.renderRudeChoices();
+        document.getElementById('rudeModal').classList.remove('hidden');
+
+        if (this.rudeTimerId) clearInterval(this.rudeTimerId);
+        const startTime = performance.now();
+        this.rudeTimerId = setInterval(() => {
+          const elapsed = (performance.now() - startTime) / 1000;
+          const left = Math.max(0, 10 - elapsed);
+          this.rudeState.remaining = left;
+
+          const timerEl = document.getElementById('rudeTimerText');
+          timerEl.textContent = `${left.toFixed(1)}s`;
+          timerEl.classList.toggle('rude-timer-urgent', left <= 3);
+          document.getElementById('rudeTimerBar').style.width = `${(left / 10) * 100}%`;
+
+          if (left <= 0) {
+            clearInterval(this.rudeTimerId);
+            this.handleRudeFailure(incident, '逾時未處理');
+          }
+        }, 80);
+      }
+
+      renderRudeChoices() {
+        const incident = this.rudeState.incident;
+        const loopBadge = document.getElementById('rudeLoopBadge');
+        if (incident.isLoop) {
+          loopBadge.classList.remove('hidden');
+          loopBadge.textContent = `鬼打牆連續正確：${this.rudeState.streak} / 3`;
+        } else {
+          loopBadge.classList.add('hidden');
+        }
+
+        const shuffled = [...incident.options].sort(() => Math.random() - 0.5);
+        const box = document.getElementById('rudeChoices');
+        box.innerHTML = '';
+
+        shuffled.forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pixel-btn text-left bg-white hover:bg-rose-50 text-slate-900 font-black text-sm p-3.5';
+          btn.textContent = opt.text;
+          btn.addEventListener('click', () => {
+            if (this.rudeState.locked) return;
+            this.rudeState.locked = true;
+
+            if (!opt.correct) {
+              clearInterval(this.rudeTimerId);
+              this.handleRudeFailure(incident, '選項錯誤');
+              return;
+            }
+
+            if (incident.isLoop) {
+              this.rudeState.streak += 1;
+              this.customer.loopStreak = this.rudeState.streak;
+              this.sound.beep(880, 0.08, 'square');
+              if (this.rudeState.streak < 3) {
+                this.rudeState.locked = false;
+                this.renderRudeChoices();
+                return;
+              }
+            }
+
+            clearInterval(this.rudeTimerId);
+            document.getElementById('rudeModal').classList.add('hidden');
+            this.modalOpen = false;
+            this.completeCustomerService(false);
+          });
+          box.appendChild(btn);
+        });
+      }
+
+      handleRudeFailure(incident, reason) {
+        document.getElementById('rudeModal').classList.add('hidden');
+        this.modalOpen = false;
+        this.combo = 0;
+        this.patience = Math.max(0, this.patience - 35);
+        this.sound.fail();
+        this.addLog(`奧客「${incident.title}」處理失敗（${reason}），跳過刷載具。`);
+        this.showNewsFailure(
+          this.patience === 0 ? `【頭條】耐心歸零！${incident.headline.replace(/^【[^】]+】/, '')}` : incident.headline,
+          incident.newsBody,
+          this.patience === 0 ? '耐心耗盡' : `奧客：${incident.title}`
+        );
+      }
+
+      showNewsFailure(headline, body, tag) {
+        this.modalOpen = true;
+        document.getElementById('newsHeadline').textContent = headline;
+        document.getElementById('newsBody').textContent = body;
+        document.getElementById('newsTag').textContent = tag;
+        document.getElementById('newsModal').classList.remove('hidden');
+        this.refreshHud();
+      }
+
+      completeCustomerService(usedBackup) {
+        this.closeScanModal();
+        this.served += 1;
+        this.combo += 1;
+        this.score += (usedBackup ? 80 : 100) + this.combo * 15;
+        this.sound.success();
+        this.addLog(`完成第 ${this.served} 位客人（連擊 ${this.combo}）。`);
+        this.refreshHud();
+
+        if (this.served >= 10) {
+          this.modalOpen = true;
+          document.getElementById('shiftSummaryText').textContent =
+            `第 ${this.day} 天順利服務 10 位客人，總評分 ${this.score} 分，已解鎖 ${this.unlockedIncidents.size} 種奧客事件。`;
+          document.getElementById('shiftDoneModal').classList.remove('hidden');
+          return;
+        }
+
+        this.leaving = true;
+        this.customer.targetX = 0.08;
+        this.customer.bubble = '掰掰';
+        this.refreshHud();
+      }
+
+      startNewDay() {
+        this.day += 1;
+        this.served = 0;
+        this.combo = 0;
+        this.patience = 100;
+        this.spawnedToday = 0;
+        this.hulkSpawnedToday = false;
+        this.leaving = false;
+        this.modalOpen = false;
+        this.customer = null;
+        this.hideHopper();
+        this.spawnNextCustomer();
+      }
+
+      addLog(text) {
+        const now = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+        this.logs.unshift(`[${now}] ${text}`);
+        if (this.logs.length > 40) this.logs.pop();
+      }
+
+      renderLogs() {
+        const list = document.getElementById('logList');
+        if (!this.logs.length) {
+          list.innerHTML = '<li class="text-slate-400">尚無紀錄。</li>';
+          return;
+        }
+        list.innerHTML = this.logs
+          .map((item) => `<li class="bg-slate-50 border-2 border-slate-900 px-3 py-2">${item}</li>`)
+          .join('');
+      }
+
+      drawPixelSprite(ctx, x, y, scale, color, isHulk = false) {
+        const p = Math.round(scale);
+        const w = isHulk ? 14 : 9;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x - (w * p) / 2 - p, y - 12 * p - p, w * p + 2 * p, 12 * p + 2 * p);
+        ctx.fillStyle = color;
+        ctx.fillRect(x - (w * p) / 2, y - 12 * p, w * p, 12 * p);
+        // 像素眼睛
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x - 3 * p, y - 9 * p, 2 * p, 2 * p);
+        ctx.fillRect(x + 1 * p, y - 9 * p, 2 * p, 2 * p);
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(x - 2 * p, y - 9 * p, p, p);
+        ctx.fillRect(x + 2 * p, y - 9 * p, p, p);
+      }
+
+      loop(timestamp) {
+        const w = this.viewW || 800;
+        const h = this.viewH || 480;
+        const ctx = this.ctx;
+
+        this.seatOccupants.forEach((seat) => {
+          seat.timer -= 0.016;
+          if (seat.timer <= 0) {
+            seat.active = !seat.active;
+            seat.timer = seat.active ? 5 + Math.random() * 8 : 3 + Math.random() * 6;
+          }
+        });
+
+        if (this.customer) {
+          const dx = this.customer.targetX - this.customer.x;
+          this.customer.x += dx * 0.1;
+          if (this.leaving && Math.abs(dx) < 0.025) {
+            this.customer = null;
+            this.leaving = false;
+            this.spawnNextCustomer();
+          }
+        }
+
+        // 像素超商背景
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, w, h);
+
+        // 像素地板格線
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(0, Math.round(h * 0.56), w, Math.round(h * 0.44));
+        ctx.fillStyle = '#cbd5e1';
+        for (let gx = 0; gx < w; gx += 32) {
+          ctx.fillRect(gx, Math.round(h * 0.56), 2, Math.round(h * 0.44));
+        }
+
+        // 自動門
+        const doorX = Math.round(w * 0.05);
+        const doorY = Math.round(h * 0.16);
+        const doorW = Math.round(w * 0.16);
+        const doorH = Math.round(h * 0.44);
+        ctx.fillStyle = '#7dd3fc';
+        ctx.fillRect(doorX, doorY, doorW, doorH);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(doorX, doorY, doorW, doorH);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '900 13px "Noto Sans TC", monospace';
+        ctx.fillText('自動門', doorX + 8, doorY - 10);
+
+        const hopperBox = document.getElementById('hiddenHopperBox');
+        if (this.hopperActive) {
+          hopperBox.style.left = `${Math.max(12, doorX)}px`;
+          hopperBox.style.top = `${Math.max(12, doorY - 46)}px`;
+        }
+
+        // 固定座位區
+        const seatBoxX = Math.round(w * 0.16);
+        const seatBoxY = Math.round(h * 0.65);
+        const seatBoxW = Math.round(w * 0.34);
+        const seatBoxH = Math.round(h * 0.25);
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(seatBoxX, seatBoxY, seatBoxW, seatBoxH);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(seatBoxX, seatBoxY, seatBoxW, seatBoxH);
+        ctx.fillStyle = '#92400e';
+        ctx.font = '900 13px "Noto Sans TC", monospace';
+        ctx.fillText('座位區（免刷載具）', seatBoxX + 10, seatBoxY + 20);
+
+        this.seatOccupants.forEach((seat) => {
+          const sx = Math.round(w * seat.xRatio);
+          const sy = Math.round(h * seat.yRatio);
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(sx - 24, sy, 48, 12);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(sx - 24, sy, 48, 12);
+          if (seat.active) {
+            this.drawPixelSprite(ctx, sx, sy, 3, seat.color, false);
+          }
+        });
+
+        // 像素 POS 櫃檯
+        const counterX = Math.round(w * 0.78);
+        const counterY = Math.round(h * 0.48);
+        ctx.fillStyle = '#0284c7';
+        ctx.fillRect(counterX - 56, counterY, 132, Math.round(h * 0.34));
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(counterX - 56, counterY, 132, Math.round(h * 0.34));
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 14px "Noto Sans TC", monospace';
+        ctx.fillText('POS 櫃檯', counterX - 34, counterY + 28);
+
+        // 當前客人
+        if (this.customer) {
+          const cx = Math.round(w * this.customer.x);
+          const hop = Math.round(Math.sin(timestamp * 0.012) * 4);
+          const cy = Math.round(h * 0.56) + hop;
+          const isHulk = this.customer.incident?.id === 'hulk';
+          const color = this.customer.type === 'rude' ? (isHulk ? '#16a34a' : '#dc2626') : '#0ea5e9';
+
+          this.drawPixelSprite(ctx, cx, cy, isHulk ? 6 : 4.5, color, isHulk);
+
+          // 像素氣泡
+          const bw = 68;
+          const bh = 28;
+          const bx = cx - bw / 2;
+          const by = cy - (isHulk ? 115 : 96);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(bx, by, bw, bh);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(bx, by, bw, bh);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '900 13px "Noto Sans TC", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(this.customer.bubble, cx, by + 19);
+          ctx.textAlign = 'left';
+        }
+
+        requestAnimationFrame((t) => this.loop(t));
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      window.storeGame = new StoreGame();
+    });
+  </script>
+</body>
+</html>
