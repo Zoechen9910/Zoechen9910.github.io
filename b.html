@@ -100,7 +100,7 @@
         <h1 class="text-base sm:text-xl font-black tracking-tight text-slate-900 truncate">
           考不好要揪團去刷載具嗎 先看看自己夠不夠格
         </h1>
-        <p class="text-xs text-slate-600 font-bold">PIXEL 8-BIT 櫃檯檢定｜快捷鍵：Space / Esc</p>
+        <p class="text-xs text-slate-600 font-bold">PIXEL 8-BIT 櫃檯檢定｜排隊人龍＋座位驅趕｜快捷鍵：Space / Esc</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-black">
@@ -110,11 +110,14 @@
         <div class="bg-emerald-100 border-2 border-slate-900 px-3 py-1.5">
           已服務 <span id="servedText" class="text-emerald-800">0</span> / 10
         </div>
+        <div class="bg-amber-100 border-2 border-slate-900 px-3 py-1.5">
+          排隊 <span id="queueText" class="text-amber-800">0</span> 人
+        </div>
         <div class="bg-fuchsia-100 border-2 border-slate-900 px-3 py-1.5">
           連擊 <span id="comboText" class="text-fuchsia-800">0</span>
         </div>
-        <div class="bg-amber-100 border-2 border-slate-900 px-3 py-1.5">
-          耐心 <span id="patienceText" class="text-amber-800">100</span>%
+        <div class="bg-rose-100 border-2 border-slate-900 px-3 py-1.5">
+          耐心 <span id="patienceText" class="text-rose-800">100</span>%
         </div>
         <button id="soundToggleBtn" type="button" class="pixel-btn bg-slate-100 hover:bg-slate-200 px-3 py-1.5">
           音效：開
@@ -147,13 +150,16 @@
         <div class="flex items-center gap-2 min-w-0">
           <span id="statusDot" class="w-3 h-3 bg-sky-500 border-2 border-slate-900 shrink-0"></span>
           <div id="statusBar" class="text-xs sm:text-sm text-slate-800 font-bold truncate">
-            櫃檯準備好了，稍等一下，下一位客人就來囉。
+            櫃檯準備好了，排隊人龍已就位。
           </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <span id="scoreBadge" class="hidden sm:inline-block text-xs font-black text-slate-800 bg-white border-2 border-slate-900 px-3 py-2">
             評分：<span id="scoreText" class="text-amber-600">0</span>
           </span>
+          <button id="evictSeatBtn" type="button" class="pixel-btn bg-orange-300 hover:bg-orange-200 text-slate-950 font-black text-sm px-4 py-2.5 disabled:opacity-40">
+            驅趕座位客 (<span id="seatCountText">0</span>)
+          </button>
           <button id="actionBtn" type="button" class="pixel-btn bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm px-5 py-2.5 disabled:opacity-40">
             開始處理
           </button>
@@ -170,7 +176,7 @@
           PIXEL 實習資格檢定
         </span>
         <h2 class="text-xl sm:text-2xl font-black text-slate-900 leading-snug">
-          同學們 成績不好要揪團刷載具嗎 先來實習夠不夠格
+          同學們 成績不好要揪團去刷載具嗎 先來實習夠不夠格
         </h2>
         <p class="text-sm font-black text-rose-600">
           考不好想放棄 決定揪團刷載具？ 醒醒吧先看看自己夠不夠格
@@ -181,7 +187,7 @@
         <div class="bg-sky-50 border-2 border-slate-900 p-4 space-y-1.5">
           <h3 class="font-black text-sky-900">遊戲簡介</h3>
           <p class="text-slate-700 font-semibold leading-relaxed">
-            像素超商櫃檯實習！面對一般客人與改編真實新聞的奧客（含超商浩克）。每服務 10 位客人算平安下班，座位區佔位客免刷載具。
+            客人會排隊進場！同時座位區可能出現佔位客，按「驅趕座位客」或點擊座位區可清場；每服務 10 位客人算平安下班。
           </p>
         </div>
         <div class="bg-amber-50 border-2 border-slate-900 p-4 space-y-1.5">
@@ -189,7 +195,7 @@
           <ul class="text-slate-700 font-semibold space-y-1 list-disc list-inside">
             <li>普通客人：刷載具（約 3 成螢幕異常）。</li>
             <li>奧客：10 秒紅閃 4 選 1；鬼打牆需連對 3 次。</li>
-            <li>失敗一律跳出新聞快訊視窗。</li>
+            <li>失敗或誤趕空位會跳出新聞快訊視窗。</li>
           </ul>
         </div>
       </div>
@@ -557,13 +563,14 @@
 
         this.started = false;
         this.modalOpen = false;
-        this.customer = null;
-        this.leaving = false;
+        this.queue = []; // [0] 為櫃檯前客人，[1..] 為排隊人龍
+        this.leavingCustomer = null;
         this.hopperActive = false;
         this.hopperCooldown = 0;
         this.hopperTimeoutId = null;
         this.spawnedToday = 0;
         this.hulkSpawnedToday = false;
+        this.emptyEvictCount = 0;
 
         this.scanState = null;
         this.rudeState = null;
@@ -571,14 +578,18 @@
         this.scanHoldId = null;
 
         this.seatOccupants = [
-          { xRatio: 0.22, yRatio: 0.74, active: false, timer: 1.5, color: '#3b82f6' },
-          { xRatio: 0.36, yRatio: 0.74, active: false, timer: 4.0, color: '#ec4899' }
+          { id: 1, xRatio: 0.22, yRatio: 0.74, active: true, timer: 5.5, color: '#3b82f6', label: '佔位客' },
+          { id: 2, xRatio: 0.36, yRatio: 0.74, active: false, timer: 3.5, color: '#ec4899', label: '佔位客' }
         ];
 
         this.bindEvents();
         this.resizeCanvas();
         this.refreshHud();
         requestAnimationFrame((t) => this.loop(t));
+      }
+
+      get activeCustomer() {
+        return this.queue[0] || null;
       }
 
       bindEvents() {
@@ -588,7 +599,8 @@
           document.getElementById('introModal').classList.add('hidden');
           this.started = true;
           this.sound.beep(660, 0.08);
-          this.spawnNextCustomer();
+          this.ensureQueueFilled();
+          this.refreshHud();
         });
 
         document.getElementById('openIntroBtn').addEventListener('click', () => {
@@ -612,8 +624,25 @@
           e.currentTarget.textContent = `音效：${this.sound.enabled ? '開' : '關'}`;
         });
 
+        document.getElementById('evictSeatBtn').addEventListener('click', () => this.evictSeatOccupants());
         document.getElementById('actionBtn').addEventListener('click', () => this.handlePrimaryAction());
-        this.canvas.addEventListener('click', () => this.handlePrimaryAction());
+
+        this.canvas.addEventListener('click', (e) => {
+          if (!this.started || this.modalOpen) return;
+          const rect = this.canvas.getBoundingClientRect();
+          const px = e.clientX - rect.left;
+          const py = e.clientY - rect.top;
+          const seatBoxX = this.viewW * 0.16;
+          const seatBoxY = this.viewH * 0.65;
+          const seatBoxW = this.viewW * 0.34;
+          const seatBoxH = this.viewH * 0.25;
+
+          if (px >= seatBoxX && px <= seatBoxX + seatBoxW && py >= seatBoxY && py <= seatBoxY + seatBoxH) {
+            this.evictSeatOccupants();
+            return;
+          }
+          this.handlePrimaryAction();
+        });
 
         document.getElementById('inspectHopperBtn').addEventListener('click', (e) => {
           e.stopPropagation();
@@ -716,12 +745,51 @@
         this.viewH = rect.height;
       }
 
+      evictSeatOccupants() {
+        if (!this.started || this.modalOpen) return;
+        const activeSeats = this.seatOccupants.filter((s) => s.active);
+
+        if (activeSeats.length === 0) {
+          this.emptyEvictCount += 1;
+          this.patience = Math.max(0, this.patience - 20);
+          this.combo = 0;
+          this.sound.fail();
+          this.addLog('座位區沒人卻硬要驅趕，耐心 -20%。');
+          this.refreshHud();
+
+          if (this.emptyEvictCount >= 2 || this.patience <= 0) {
+            this.showNewsFailure(
+              '【突發新聞】實習生對空氣大吼「清場」！疑似過勞失控',
+              '座位區明明空無一人，櫃檯人員卻連續揮手驅趕，引發路人圍觀拍攝並登上熱搜。',
+              '驅趕失誤'
+            );
+          }
+          return;
+        }
+
+        activeSeats.forEach((s) => {
+          s.active = false;
+          s.timer = 7 + Math.random() * 6;
+        });
+        this.emptyEvictCount = 0;
+        this.score += activeSeats.length * 45;
+        this.sound.success();
+        this.addLog(`成功驅趕 ${activeSeats.length} 位座位區佔位客。`);
+        this.refreshHud();
+      }
+
       refreshHud() {
+        const seatCount = this.seatOccupants.filter((s) => s.active).length;
         document.getElementById('dayText').textContent = this.day;
         document.getElementById('servedText').textContent = this.served;
+        document.getElementById('queueText').textContent = this.queue.length;
         document.getElementById('comboText').textContent = this.combo;
         document.getElementById('patienceText').textContent = Math.max(0, this.patience);
         document.getElementById('scoreText').textContent = this.score;
+        document.getElementById('seatCountText').textContent = seatCount;
+
+        const evictBtn = document.getElementById('evictSeatBtn');
+        evictBtn.disabled = !this.started || this.modalOpen;
 
         const actionBtn = document.getElementById('actionBtn');
         const dot = document.getElementById('statusDot');
@@ -733,30 +801,30 @@
           return;
         }
 
-        if (this.leaving || !this.customer) {
+        const current = this.activeCustomer;
+        if (!current) {
           actionBtn.disabled = true;
-          actionBtn.textContent = this.leaving ? '離場中...' : '等待進場';
+          actionBtn.textContent = '等待進場';
           dot.className = 'w-3 h-3 bg-slate-400 border-2 border-slate-900 shrink-0';
-          statusBar.textContent = this.leaving ? '客人正在往門口離開，請稍候。' : '下一位客人正在走向櫃檯...';
+          statusBar.textContent = '目前沒有排隊客人，下一位正在進場...';
           return;
         }
 
         actionBtn.disabled = this.modalOpen;
-        if (this.customer.type === 'rude') {
+        if (current.type === 'rude') {
           actionBtn.textContent = '處理奧客';
           actionBtn.className = 'pixel-btn bg-rose-600 hover:bg-rose-500 text-white font-black text-sm px-5 py-2.5 disabled:opacity-40';
           dot.className = 'w-3 h-3 bg-rose-600 border-2 border-slate-900 shrink-0';
-          statusBar.textContent = `警報！奧客「${this.customer.incident.title}」在櫃檯前！`;
+          statusBar.textContent = `警報！奧客「${current.incident.title}」在櫃檯前（後方排隊 ${Math.max(0, this.queue.length - 1)} 人）`;
         } else {
           actionBtn.textContent = '刷載具';
           actionBtn.className = 'pixel-btn bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm px-5 py-2.5 disabled:opacity-40';
           dot.className = 'w-3 h-3 bg-emerald-500 border-2 border-slate-900 shrink-0';
-          statusBar.textContent = '普通客人已就定位，點擊刷載具。';
+          statusBar.textContent = `普通客人已就定位（後方排隊 ${Math.max(0, this.queue.length - 1)} 人）`;
         }
       }
 
-      spawnNextCustomer() {
-        this.leaving = false;
+      createCustomerEntity() {
         this.spawnedToday += 1;
 
         if (this.hopperCooldown <= 0 && Math.random() < 1 / 30) {
@@ -777,16 +845,29 @@
           if (incident.id === 'hulk') this.hulkSpawnedToday = true;
         }
 
-        this.customer = {
+        return {
           type: isRude ? 'rude' : 'normal',
           incident,
-          x: 0.12,
+          x: 0.08,
           targetX: 0.72,
           bubble: isRude ? '！' : '載具',
           loopStreak: 0
         };
+      }
 
-        this.refreshHud();
+      ensureQueueFilled() {
+        const targetSize = 3;
+        while (this.queue.length < targetSize) {
+          this.queue.push(this.createCustomerEntity());
+        }
+        this.syncQueueTargets();
+      }
+
+      syncQueueTargets() {
+        const slotTargets = [0.72, 0.56, 0.42];
+        this.queue.forEach((c, idx) => {
+          c.targetX = slotTargets[Math.min(idx, slotTargets.length - 1)];
+        });
       }
 
       showHopper() {
@@ -807,8 +888,8 @@
       }
 
       handlePrimaryAction() {
-        if (!this.started || this.modalOpen || this.leaving || !this.customer) return;
-        if (this.customer.type === 'rude') {
+        if (!this.started || this.modalOpen || !this.activeCustomer) return;
+        if (this.activeCustomer.type === 'rude') {
           this.openRudeModal();
         } else {
           this.openScanModal();
@@ -920,15 +1001,16 @@
       }
 
       openRudeModal() {
+        if (!this.activeCustomer) return;
         this.modalOpen = true;
         this.refreshHud();
 
-        const incident = this.customer.incident;
+        const incident = this.activeCustomer.incident;
         this.unlockedIncidents.add(incident.id);
         this.rudeState = {
           incident,
           remaining: 10.0,
-          streak: this.customer.loopStreak || 0,
+          streak: this.activeCustomer.loopStreak || 0,
           locked: false
         };
 
@@ -987,7 +1069,7 @@
 
             if (incident.isLoop) {
               this.rudeState.streak += 1;
-              this.customer.loopStreak = this.rudeState.streak;
+              if (this.activeCustomer) this.activeCustomer.loopStreak = this.rudeState.streak;
               this.sound.beep(880, 0.08, 'square');
               if (this.rudeState.streak < 3) {
                 this.rudeState.locked = false;
@@ -1045,24 +1127,30 @@
           return;
         }
 
-        this.leaving = true;
-        this.customer.targetX = 0.08;
-        this.customer.bubble = '掰掰';
+        const done = this.queue.shift();
+        if (done) {
+          done.bubble = '掰掰';
+          this.leavingCustomer = done;
+        }
+        this.ensureQueueFilled();
         this.refreshHud();
       }
 
       startNewDay() {
+        if (this.rudeTimerId) clearInterval(this.rudeTimerId);
         this.day += 1;
         this.served = 0;
         this.combo = 0;
         this.patience = 100;
+        this.emptyEvictCount = 0;
         this.spawnedToday = 0;
         this.hulkSpawnedToday = false;
-        this.leaving = false;
+        this.queue = [];
+        this.leavingCustomer = null;
         this.modalOpen = false;
-        this.customer = null;
         this.hideHopper();
-        this.spawnNextCustomer();
+        this.ensureQueueFilled();
+        this.refreshHud();
       }
 
       addLog(text) {
@@ -1089,7 +1177,6 @@
         ctx.fillRect(x - (w * p) / 2 - p, y - 12 * p - p, w * p + 2 * p, 12 * p + 2 * p);
         ctx.fillStyle = color;
         ctx.fillRect(x - (w * p) / 2, y - 12 * p, w * p, 12 * p);
-        // 像素眼睛
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(x - 3 * p, y - 9 * p, 2 * p, 2 * p);
         ctx.fillRect(x + 1 * p, y - 9 * p, 2 * p, 2 * p);
@@ -1103,21 +1190,29 @@
         const h = this.viewH || 480;
         const ctx = this.ctx;
 
+        // 座位區佔位客自然進出
+        let seatChanged = false;
         this.seatOccupants.forEach((seat) => {
           seat.timer -= 0.016;
           if (seat.timer <= 0) {
             seat.active = !seat.active;
-            seat.timer = seat.active ? 5 + Math.random() * 8 : 3 + Math.random() * 6;
+            seat.timer = seat.active ? 6 + Math.random() * 7 : 4 + Math.random() * 6;
+            seatChanged = true;
           }
         });
+        if (seatChanged) this.refreshHud();
 
-        if (this.customer) {
-          const dx = this.customer.targetX - this.customer.x;
-          this.customer.x += dx * 0.1;
-          if (this.leaving && Math.abs(dx) < 0.025) {
-            this.customer = null;
-            this.leaving = false;
-            this.spawnNextCustomer();
+        // 排隊人龍移動
+        this.queue.forEach((c) => {
+          const dx = c.targetX - c.x;
+          c.x += dx * 0.1;
+        });
+
+        // 離場客人往門口走
+        if (this.leavingCustomer) {
+          this.leavingCustomer.x -= 0.035;
+          if (this.leavingCustomer.x <= 0.04) {
+            this.leavingCustomer = null;
           }
         }
 
@@ -1125,7 +1220,6 @@
         ctx.fillStyle = '#f8fafc';
         ctx.fillRect(0, 0, w, h);
 
-        // 像素地板格線
         ctx.fillStyle = '#e2e8f0';
         ctx.fillRect(0, Math.round(h * 0.56), w, Math.round(h * 0.44));
         ctx.fillStyle = '#cbd5e1';
@@ -1136,7 +1230,7 @@
         // 自動門
         const doorX = Math.round(w * 0.05);
         const doorY = Math.round(h * 0.16);
-        const doorW = Math.round(w * 0.16);
+        const doorW = Math.round(w * 0.14);
         const doorH = Math.round(h * 0.44);
         ctx.fillStyle = '#7dd3fc';
         ctx.fillRect(doorX, doorY, doorW, doorH);
@@ -1145,7 +1239,7 @@
         ctx.strokeRect(doorX, doorY, doorW, doorH);
         ctx.fillStyle = '#0f172a';
         ctx.font = '900 13px "Noto Sans TC", monospace';
-        ctx.fillText('自動門', doorX + 8, doorY - 10);
+        ctx.fillText('自動門', doorX + 6, doorY - 10);
 
         const hopperBox = document.getElementById('hiddenHopperBox');
         if (this.hopperActive) {
@@ -1165,7 +1259,7 @@
         ctx.strokeRect(seatBoxX, seatBoxY, seatBoxW, seatBoxH);
         ctx.fillStyle = '#92400e';
         ctx.font = '900 13px "Noto Sans TC", monospace';
-        ctx.fillText('座位區（免刷載具）', seatBoxX + 10, seatBoxY + 20);
+        ctx.fillText('座位區（點此或按按鈕驅趕）', seatBoxX + 10, seatBoxY + 20);
 
         this.seatOccupants.forEach((seat) => {
           const sx = Math.round(w * seat.xRatio);
@@ -1177,46 +1271,59 @@
           ctx.strokeRect(sx - 24, sy, 48, 12);
           if (seat.active) {
             this.drawPixelSprite(ctx, sx, sy, 3, seat.color, false);
+            ctx.fillStyle = '#9a3412';
+            ctx.font = '900 11px "Noto Sans TC", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('佔位中', sx, sy - 44);
+            ctx.textAlign = 'left';
           }
         });
 
         // 像素 POS 櫃檯
-        const counterX = Math.round(w * 0.78);
+        const counterX = Math.round(w * 0.82);
         const counterY = Math.round(h * 0.48);
         ctx.fillStyle = '#0284c7';
-        ctx.fillRect(counterX - 56, counterY, 132, Math.round(h * 0.34));
+        ctx.fillRect(counterX - 48, counterY, 124, Math.round(h * 0.34));
         ctx.strokeStyle = '#0f172a';
         ctx.lineWidth = 3;
-        ctx.strokeRect(counterX - 56, counterY, 132, Math.round(h * 0.34));
+        ctx.strokeRect(counterX - 48, counterY, 124, Math.round(h * 0.34));
         ctx.fillStyle = '#ffffff';
         ctx.font = '900 14px "Noto Sans TC", monospace';
-        ctx.fillText('POS 櫃檯', counterX - 34, counterY + 28);
+        ctx.fillText('POS 櫃檯', counterX - 28, counterY + 28);
 
-        // 當前客人
-        if (this.customer) {
-          const cx = Math.round(w * this.customer.x);
-          const hop = Math.round(Math.sin(timestamp * 0.012) * 4);
+        // 離場客人
+        if (this.leavingCustomer) {
+          const lx = Math.round(w * this.leavingCustomer.x);
+          const ly = Math.round(h * 0.56);
+          this.drawPixelSprite(ctx, lx, ly, 4, '#94a3b8', false);
+        }
+
+        // 排隊客人（從後往前畫，櫃檯前最清楚）
+        for (let i = this.queue.length - 1; i >= 0; i -= 1) {
+          const c = this.queue[i];
+          const cx = Math.round(w * c.x);
+          const hop = Math.round(Math.sin(timestamp * 0.012 + i) * (i === 0 ? 4 : 2));
           const cy = Math.round(h * 0.56) + hop;
-          const isHulk = this.customer.incident?.id === 'hulk';
-          const color = this.customer.type === 'rude' ? (isHulk ? '#16a34a' : '#dc2626') : '#0ea5e9';
+          const isHulk = c.incident?.id === 'hulk';
+          const color = c.type === 'rude' ? (isHulk ? '#16a34a' : '#dc2626') : '#0ea5e9';
 
-          this.drawPixelSprite(ctx, cx, cy, isHulk ? 6 : 4.5, color, isHulk);
+          this.drawPixelSprite(ctx, cx, cy, isHulk && i === 0 ? 5.5 : 4.2, color, isHulk && i === 0);
 
-          // 像素氣泡
-          const bw = 68;
-          const bh = 28;
+          const label = i === 0 ? c.bubble : `排 ${i + 1}`;
+          const bw = 64;
+          const bh = 26;
           const bx = cx - bw / 2;
-          const by = cy - (isHulk ? 115 : 96);
-          ctx.fillStyle = '#ffffff';
+          const by = cy - (isHulk && i === 0 ? 108 : 88);
+          ctx.fillStyle = i === 0 ? '#ffffff' : '#f1f5f9';
           ctx.fillRect(bx, by, bw, bh);
           ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 3;
+          ctx.lineWidth = 2.5;
           ctx.strokeRect(bx, by, bw, bh);
 
           ctx.fillStyle = '#0f172a';
-          ctx.font = '900 13px "Noto Sans TC", monospace';
+          ctx.font = '900 12px "Noto Sans TC", monospace';
           ctx.textAlign = 'center';
-          ctx.fillText(this.customer.bubble, cx, by + 19);
+          ctx.fillText(label, cx, by + 17);
           ctx.textAlign = 'left';
         }
 
